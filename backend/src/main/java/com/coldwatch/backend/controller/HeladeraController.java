@@ -5,6 +5,7 @@ import com.coldwatch.backend.dto.ParametrosRequest;
 import com.coldwatch.backend.dto.TemperaturaRequest;
 import com.coldwatch.backend.model.Heladera;
 import com.coldwatch.backend.model.Lectura;
+import com.coldwatch.backend.model.Usuario;
 import com.coldwatch.backend.service.HeladeraService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -21,9 +23,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+import static com.coldwatch.backend.config.FirebaseAuthenticationFilter.USUARIO_ATTRIBUTE;
+
 /**
+ * Cada usuario ve solo sus heladeras: la de otro usuario responde 404.
+ *
  * Endpoints:
- *   GET    /heladeras                          -> lista todas
+ *   GET    /heladeras                          -> lista las del usuario
  *   GET    /heladeras/{id}                     -> una heladera
  *   GET    /heladeras/{id}/lecturas?limit=5    -> últimas lecturas (más nueva primero)
  *   GET    /heladeras/{id}/lecturas?desde=ms   -> lecturas desde esa fecha (más nueva primero, para el gráfico)
@@ -44,49 +50,53 @@ public class HeladeraController {
     }
 
     @GetMapping
-    public List<Heladera> listar() {
-        return service.listar();
+    public List<Heladera> listar(@RequestAttribute(USUARIO_ATTRIBUTE) Usuario usuario) {
+        return service.listar(usuario);
     }
 
     @GetMapping("/{id}")
-    public Heladera obtener(@PathVariable Long id) {
-        return service.obtener(id);
+    public Heladera obtener(@PathVariable Long id, @RequestAttribute(USUARIO_ATTRIBUTE) Usuario usuario) {
+        return service.obtener(id, usuario);
     }
 
     @GetMapping("/{id}/lecturas")
     public List<Lectura> lecturas(@PathVariable Long id,
                                   @RequestParam(defaultValue = "10") int limit,
-                                  @RequestParam(required = false) Long desde) {
+                                  @RequestParam(required = false) Long desde,
+                                  @RequestAttribute(USUARIO_ATTRIBUTE) Usuario usuario) {
         if (desde != null) {
-            return service.lecturasDesde(id, desde);
+            return service.lecturasDesde(id, desde, usuario);
         }
-        return service.ultimasLecturas(id, limit);
+        return service.ultimasLecturas(id, limit, usuario);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Heladera crear(@Valid @RequestBody HeladeraRequest request) {
-        return service.crear(request);
+    public Heladera crear(@Valid @RequestBody HeladeraRequest request, @RequestAttribute(USUARIO_ATTRIBUTE) Usuario usuario) {
+        return service.crear(request, usuario);
     }
 
     @PutMapping("/{id}")
-    public Heladera actualizar(@PathVariable Long id, @Valid @RequestBody HeladeraRequest request) {
-        return service.actualizar(id, request);
+    public Heladera actualizar(@PathVariable Long id, @Valid @RequestBody HeladeraRequest request,
+                               @RequestAttribute(USUARIO_ATTRIBUTE) Usuario usuario) {
+        return service.actualizar(id, request, usuario);
     }
 
     @PutMapping("/{id}/parametros")
-    public Heladera actualizarParametros(@PathVariable Long id, @Valid @RequestBody ParametrosRequest request) {
-        return service.actualizarParametros(id, request);
+    public Heladera actualizarParametros(@PathVariable Long id, @Valid @RequestBody ParametrosRequest request,
+                                         @RequestAttribute(USUARIO_ATTRIBUTE) Usuario usuario) {
+        return service.actualizarParametros(id, request, usuario);
     }
 
     @PutMapping("/{id}/temperatura")
-    public Heladera registrarLectura(@PathVariable Long id, @RequestBody TemperaturaRequest request) {
-        return service.registrarLectura(id, request.temperatura());
+    public Heladera registrarLectura(@PathVariable Long id, @RequestBody TemperaturaRequest request,
+                                     @RequestAttribute(USUARIO_ATTRIBUTE) Usuario usuario) {
+        return service.registrarLectura(id, request.temperatura(), usuario);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void eliminar(@PathVariable Long id) {
-        service.eliminar(id);
+    public void eliminar(@PathVariable Long id, @RequestAttribute(USUARIO_ATTRIBUTE) Usuario usuario) {
+        service.eliminar(id, usuario);
     }
 }

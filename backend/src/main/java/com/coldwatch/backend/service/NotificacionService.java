@@ -3,6 +3,7 @@ package com.coldwatch.backend.service;
 import com.coldwatch.backend.dto.EstadoNotificaciones;
 import com.coldwatch.backend.model.EstadoHeladera;
 import com.coldwatch.backend.model.Heladera;
+import com.coldwatch.backend.model.Usuario;
 import com.google.firebase.messaging.AndroidConfig;
 import com.google.firebase.messaging.AndroidNotification;
 import com.google.firebase.messaging.BatchResponse;
@@ -19,12 +20,13 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Manda push notifications con Firebase Cloud Messaging cuando una heladera
  * entra en alerta o pierde conexión. El texto se arma acá, así la app solo lo muestra.
+ * Cada alerta les llega solo a los celulares del dueño de la heladera.
  */
 @Service
 public class NotificacionService {
@@ -34,9 +36,9 @@ public class NotificacionService {
     // Mismo id que el canal que crea la app (Notificaciones.kt)
     private static final String CANAL_ALERTAS = "alertas_temperatura";
 
-    // IDs de instalación de Firebase (fid) de los celulares registrados.
-    // Todavía no hay usuarios, así que todos reciben todas las alertas
-    private final Set<String> fids = ConcurrentHashMap.newKeySet();
+    // ID de instalación de Firebase (fid) de cada celular registrado -> uid del usuario
+    // que tiene la sesión abierta en ese celular
+    private final Map<String, String> uidPorFid = new ConcurrentHashMap<>();
 
     // null en modo demo (sin credenciales de Firebase Admin)
     private final FirebaseMessaging firebaseMessaging;
@@ -45,17 +47,28 @@ public class NotificacionService {
         this.firebaseMessaging = firebaseMessaging.getIfAvailable();
     }
 
-    public void registrarCelular(String fid) {
-        fids.add(fid);
+    /** Si el celular ya estaba registrado con otro usuario, pasa a recibir las alertas de este. */
+    public void registrarCelular(String fid, Usuario usuario) {
+        uidPorFid.put(fid, usuario.uid());
     }
 
-    /** El celular cerró sesión: deja de recibir alertas en el momento. */
-    public void darDeBaja(String fid) {
-        fids.remove(fid);
+    /** El celular cerró sesión: deja de recibir alertas en el momento. Solo lo da de baja su usuario. */
+    public void darDeBaja(String fid, Usuario usuario) {
+        uidPorFid.remove(fid, usuario.uid());
     }
 
-    public EstadoNotificaciones estado() {
-        return new EstadoNotificaciones(firebaseMessaging != null, fids.size());
+    /** Si las push están activas y cuántos celulares tiene registrados este usuario. */
+    public EstadoNotificaciones estado(Usuario usuario) {
+        return new EstadoNotificaciones(firebaseMessaging != null, celularesDe(usuario));
+    }
+
+    /** Lo mismo, contando los celulares de todos los usuarios (para el simulador). */
+    public EstadoNotificaciones estadoGeneral() {
+        return new EstadoNotificaciones(firebaseMessaging != null, uidPorFid.size());
+    }
+
+    public int celularesDe(Usuario usuario) {
+        return fidsDe(usuario).size();
     }
 
     /**
@@ -74,12 +87,12 @@ public class NotificacionService {
                     "Marca " + formatear(heladera.temperaturaActual()) + " °C y el rango configurado es de "
                             + formatear(heladera.temperaturaMinima()) + " a "
                             + formatear(heladera.temperaturaMaxima()) + " °C.",
-                    heladera.id()
+                    heladera
             );
             case SIN_CONEXION -> enviar(
                     heladera.nombre() + " sin conexión",
                     "El sensor dejó de enviar lecturas.",
-                    heladera.id()
+                    heladera
             );
             case NORMAL -> {
                 // Volver a la normalidad no requiere atención
@@ -87,17 +100,19 @@ public class NotificacionService {
         }
     }
 
-    private void enviar(String titulo, String texto, Long heladeraId) {
+    private void enviar(String titulo, String texto, Heladera heladera) {
         if (firebaseMessaging == null) {
             log.info("Alerta sin enviar (modo demo, sin Firebase): {} - {}", titulo, texto);
             return;
         }
-        if (fids.isEmpty()) {
-            log.info("Alerta sin enviar (ningún celular registrado): {} - {}", titulo, texto);
+
+        List<String> destinatarios = fidsDe(heladera.usuario());
+        if (destinatarios.isEmpty()) {
+            log.info("Alerta sin enviar (ningún celular registrado de {}): {} - {}",
+                    heladera.usuario().nombreVisible(), titulo, texto);
             return;
         }
 
-        List<String> destinatarios = List.copyOf(fids);
         List<Message> mensajes = destinatarios.stream()
                 .map(fid -> Message.builder()
                         .setFid(fid)
@@ -111,7 +126,7 @@ public class NotificacionService {
                                         .setChannelId(CANAL_ALERTAS)
                                         .build())
                                 .build())
-                        .putData("heladeraId", heladeraId.toString())
+                        .putData("heladeraId", heladera.id().toString())
                         .build())
                 .toList();
 
@@ -128,13 +143,20 @@ public class NotificacionService {
                 }
                 // El celular ya no está registrado (ej: desinstalaron la app), no tiene sentido seguir mandándole
                 if (error.getMessagingErrorCode() == MessagingErrorCode.UNREGISTERED) {
-                    fids.remove(destinatarios.get(i));
+                    uidPorFid.remove(destinatarios.get(i));
                 }
                 log.warn("No se pudo enviar la alerta a un celular: {}", error.getMessage());
             }
         } catch (FirebaseMessagingException e) {
             log.error("No se pudo enviar la alerta: {}", e.getMessage());
         }
+    }
+
+    private List<String> fidsDe(Usuario usuario) {
+        return uidPorFid.entrySet().stream()
+                .filter(registro -> registro.getValue().equals(usuario.uid()))
+                .map(Map.Entry::getKey)
+                .toList();
     }
 
     /** 2.0 -> "2"  |  9.5 -> "9.5" (igual que formatLimite en la app) */

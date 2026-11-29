@@ -1,8 +1,9 @@
 <!doctype html>
 <!--
   Simulador de sensores del bridge ColdSense.
-  Lo sirve el mismo backend en http://localhost:8080 y usa sus endpoints:
-    GET /heladeras, PUT /heladeras/{id}/temperatura, GET /notificaciones/estado
+  Lo sirve el mismo backend en http://localhost:8080 y usa sus endpoints (solo funcionan desde esta PC):
+    GET /simulador/heladeras, PUT /simulador/heladeras/{id}/temperatura, GET /simulador/notificaciones
+  Muestra las heladeras de todos los usuarios; cada push le llega solo al dueño de la heladera.
 -->
 <html lang="es">
 <head>
@@ -273,6 +274,16 @@
       font-family: var(--mono);
       font-size: 16px;
       color: var(--apagado);
+    }
+
+    .canal__usuario {
+      margin: -8px 0 0;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--tenue);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .canal__meta {
@@ -596,7 +607,7 @@
       <h2 id="titulo-sensores">Sensores</h2>
       <p class="intro">
         Mové la aguja (o escribí un valor) y enviá la lectura, como si la mandara el sensor.
-        Si la heladera queda fuera de rango o sin conexión, el bridge manda una push a los celulares registrados.
+        Si la heladera queda fuera de rango o sin conexión, el bridge manda una push a los celulares de su dueño.
       </p>
       <div id="canales" class="canales">
         <p class="aviso-carga">Cargando heladeras…</p>
@@ -619,6 +630,7 @@
         <h3 class="canal__nombre"></h3>
         <span class="chip"><i class="led" aria-hidden="true"></i><span class="chip__texto"></span></span>
       </header>
+      <p class="canal__usuario"></p>
 
       <div class="lectura">
         <span class="lectura__valor"></span><span class="lectura__unidad">°C</span>
@@ -675,10 +687,10 @@
     }
 
     // Estado de la página
-    const heladeras = new Map();   // id -> heladera (como la devuelve el backend)
+    const heladeras = new Map();   // id -> heladera (como la devuelve el backend, con usuario y celulares del dueño)
     const pendientes = new Map();  // id -> lectura elegida en la aguja que todavía no se envió
     const tarjetas = new Map();    // id -> <article>
-    let push = null;               // { activadas, celulares } o null si no hay conexión
+    let push = null;               // { activadas, celulares } o null si no hay conexión (celulares de todos los usuarios)
 
     const $canales = document.getElementById("canales");
     const $eventos = document.getElementById("eventos");
@@ -697,6 +709,9 @@
       return respuesta.status === 204 ? null : respuesta.json();
     }
 
+    // El backend manda { heladera, usuario, celulares }: lo dejo en un solo objeto
+    const aplanar = ({ heladera, usuario, celulares }) => ({ ...heladera, usuario, celulares });
+
     /* ---------- Estado de las push ---------- */
     function pintarPush() {
       const $push = document.getElementById("push");
@@ -712,7 +727,7 @@
         html = "<strong>Push activas,</strong> pero ningún celular registrado (abrí la app)";
       } else {
         tono = "ok";
-        html = `<strong>Push activas</strong> · ${push.celulares} ${push.celulares === 1 ? "celular registrado" : "celulares registrados"}`;
+        html = `<strong>Push activas</strong> · ${push.celulares} ${push.celulares === 1 ? "celular registrado" : "celulares registrados"} en total`;
       }
       $push.dataset.tono = tono;
       $push.innerHTML = `<i class="led" aria-hidden="true"></i><span>${html}</span>`;
@@ -815,6 +830,8 @@
       $t.dataset.estado = estado;
       $t.querySelector(".canal__ch").textContent = `CH-${String(h.id).padStart(2, "0")}`;
       $t.querySelector(".canal__nombre").textContent = h.nombre;
+      $t.querySelector(".canal__usuario").textContent =
+        `${h.usuario} · ${h.celulares} ${h.celulares === 1 ? "celular registrado" : "celulares registrados"}`;
       $t.querySelector(".chip__texto").textContent = ETIQUETAS[estado];
       $t.querySelector(".lectura__valor").textContent = fmtTemp(h.temperaturaActual);
       $t.querySelector(".canal__meta").textContent =
@@ -890,9 +907,9 @@
 
     async function refrescar() {
       try {
-        const [lista, estadoPush] = await Promise.all([api("/heladeras"), api("/notificaciones/estado")]);
+        const [lista, estadoPush] = await Promise.all([api("/simulador/heladeras"), api("/simulador/notificaciones")]);
         push = estadoPush;
-        sincronizar(lista);
+        sincronizar(lista.map(aplanar));
       } catch (e) {
         push = null;
         if (tarjetas.size === 0) {
@@ -910,10 +927,10 @@
       botones.forEach((b) => (b.disabled = true));
 
       try {
-        const nueva = await api(`/heladeras/${id}/temperatura`, {
+        const nueva = aplanar(await api(`/simulador/heladeras/${id}/temperatura`, {
           method: "PUT",
           body: JSON.stringify({ temperatura })
-        });
+        }));
         pendientes.delete(id);
         heladeras.set(id, nueva);
         actualizarTarjeta(id);
@@ -921,8 +938,8 @@
         void $t.offsetWidth; // reinicia la animación
         $t.classList.add("destello");
 
-        // Pido el estado de las push actualizado para que el registro diga a cuántos celulares se avisó
-        try { push = await api("/notificaciones/estado"); } catch { /* se ve en el próximo refresco */ }
+        // Pido el estado de las push actualizado para el encabezado (los celulares del dueño ya vienen en la heladera)
+        try { push = await api("/simulador/notificaciones"); } catch { /* se ve en el próximo refresco */ }
         pintarPush();
         registrar(anterior, nueva);
       } catch (e) {
@@ -953,12 +970,12 @@
       } else if (!push || !push.activadas) {
         tipo = "sin-push";
         detalle = "Hubo que avisar, pero las push están desactivadas en el bridge.";
-      } else if (push.celulares === 0) {
+      } else if (despues.celulares === 0) {
         tipo = "sin-push";
-        detalle = "Hubo que avisar, pero no hay celulares registrados. Abrí la app en el Home.";
+        detalle = `Hubo que avisar, pero ${despues.usuario} no tiene celulares registrados. Abrí la app en el Home con ese usuario.`;
       } else {
         tipo = "push";
-        detalle = `Push enviada a ${push.celulares} ${push.celulares === 1 ? "celular" : "celulares"}.`;
+        detalle = `Push enviada a ${despues.celulares} ${despues.celulares === 1 ? "celular" : "celulares"} de ${despues.usuario}.`;
       }
 
       const lectura = despues.temperaturaActual === null ? "Sin lectura" : `${fmtTemp(despues.temperaturaActual)} °C`;

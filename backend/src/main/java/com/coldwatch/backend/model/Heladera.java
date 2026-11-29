@@ -1,7 +1,9 @@
 package com.coldwatch.backend.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 /**
- * Misma estructura que Heladera.kt en la app Android.
+ * Misma estructura que Heladera.kt en la app Android (el dueño no viaja en el JSON).
  *
  * {
  *   "id": 1,
@@ -16,6 +18,7 @@ package com.coldwatch.backend.model;
  */
 public record Heladera(
         Long id,
+        @JsonIgnore Usuario usuario,
         String nombre,
         Double temperaturaActual,
         double temperaturaMinima,
@@ -26,18 +29,22 @@ public record Heladera(
 ) {
 
     public Heladera conId(Long nuevoId) {
-        return new Heladera(nuevoId, nombre, temperaturaActual, temperaturaMinima,
+        return new Heladera(nuevoId, usuario, nombre, temperaturaActual, temperaturaMinima,
                 temperaturaMaxima, bateria, ultimaLectura, intervaloLecturaMinutos);
     }
 
     public Heladera conLectura(Double temperatura, Long fecha) {
-        return new Heladera(id, nombre, temperatura, temperaturaMinima,
+        return new Heladera(id, usuario, nombre, temperatura, temperaturaMinima,
                 temperaturaMaxima, bateria, fecha, intervaloLecturaMinutos);
     }
 
     public Heladera conParametros(String nuevoNombre, double minima, double maxima, int intervalo) {
-        return new Heladera(id, nuevoNombre, temperaturaActual, minima,
+        return new Heladera(id, usuario, nuevoNombre, temperaturaActual, minima,
                 maxima, bateria, ultimaLectura, intervalo);
+    }
+
+    public boolean esDe(Usuario otro) {
+        return usuario.uid().equals(otro.uid());
     }
 
     /** Misma regla que calcularEstado() en la app Android. */

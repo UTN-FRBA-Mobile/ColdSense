@@ -1,5 +1,6 @@
 package com.coldwatch.backend.config;
 
+import com.coldwatch.backend.model.Usuario;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.FirebaseToken;
@@ -21,13 +22,14 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * Rejects requests without a valid Firebase Authentication ID token,
- * except token-less requests from this same PC (the sensor simulator).
+ * except token-less requests from this same PC (the demo user and the sensor simulator).
  * In demo mode (no Firebase Admin credentials) only requests from this same PC are accepted.
+ * The caller is left in the request as a {@link Usuario} under {@link #USUARIO_ATTRIBUTE}.
  */
 @Component
 public class FirebaseAuthenticationFilter extends OncePerRequestFilter {
 
-    public static final String UID_ATTRIBUTE = "firebaseUid";
+    public static final String USUARIO_ATTRIBUTE = "usuario";
 
     private static final String BEARER_PREFIX = "Bearer ";
 
@@ -50,21 +52,19 @@ public class FirebaseAuthenticationFilter extends OncePerRequestFilter {
                                    FilterChain filterChain) throws ServletException, IOException {
         String authorization = request.getHeader("Authorization");
 
-        // El simulador de sensores (index.html) se abre en el navegador de la misma PC y no tiene login.
+        // Sin token desde esta PC: es el usuario mock de los builds debug (la app corre en el emulador)
+        // o el simulador de sensores (index.html), que no tiene login y usa sus propios endpoints.
         // Si mandan token se verifica igual; desde otra máquina o detrás de un proxy sigue siendo obligatorio.
-        if (authorization == null && esDeLaMismaPc(request)) {
+        // Modo demo: sin credenciales no se puede verificar ningún token, así que todo lo que viene
+        // de esta PC es el usuario demo (con el usuario mock de la app o con uno real, da igual)
+        if (esDeLaMismaPc(request) && (authorization == null || firebaseAuth == null)) {
+            request.setAttribute(USUARIO_ATTRIBUTE, Usuario.DEMO);
             filterChain.doFilter(request, response);
             return;
         }
 
-        // Modo demo: sin credenciales no se puede verificar ningún token, así que solo pasa
-        // lo que viene de esta PC (con un usuario mock de la app o con uno real, da igual)
         if (firebaseAuth == null) {
-            if (esDeLaMismaPc(request)) {
-                filterChain.doFilter(request, response);
-            } else {
-                writeUnauthorized(response);
-            }
+            writeUnauthorized(response);
             return;
         }
 
@@ -82,14 +82,14 @@ public class FirebaseAuthenticationFilter extends OncePerRequestFilter {
 
         try {
             FirebaseToken decodedToken = firebaseAuth.verifyIdToken(idToken);
-            request.setAttribute(UID_ATTRIBUTE, decodedToken.getUid());
+            request.setAttribute(USUARIO_ATTRIBUTE, new Usuario(decodedToken.getUid(), decodedToken.getEmail()));
             filterChain.doFilter(request, response);
         } catch (FirebaseAuthException exception) {
             writeUnauthorized(response);
         }
     }
 
-    private static boolean esDeLaMismaPc(HttpServletRequest request) {
+    static boolean esDeLaMismaPc(HttpServletRequest request) {
         if (request.getHeader("X-Forwarded-For") != null || request.getHeader("Forwarded") != null) {
             return false;
         }

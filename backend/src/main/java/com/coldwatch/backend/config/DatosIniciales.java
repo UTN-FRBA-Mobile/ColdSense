@@ -2,6 +2,7 @@ package com.coldwatch.backend.config;
 
 import com.coldwatch.backend.model.Heladera;
 import com.coldwatch.backend.model.Lectura;
+import com.coldwatch.backend.model.Usuario;
 import com.coldwatch.backend.repository.HeladeraRepository;
 import com.coldwatch.backend.repository.LecturaRepository;
 import org.springframework.boot.CommandLineRunner;
@@ -11,7 +12,7 @@ import java.util.Random;
 
 /**
  * Carga las heladeras de ejemplo (las mismas que tenía el mock de la app)
- * y les genera un historial de lecturas.
+ * y les genera un historial de lecturas. Son del usuario demo: un usuario nuevo arranca sin heladeras.
  */
 @Component
 public class DatosIniciales implements CommandLineRunner {
@@ -50,7 +51,7 @@ public class DatosIniciales implements CommandLineRunner {
         int intervalo = 10;
 
         Heladera heladera = heladeraRepository.save(new Heladera(
-                null, nombre, temperaturaActual, minima, maxima, bateria, ultimaLectura, intervalo
+                null, Usuario.DEMO, nombre, temperaturaActual, minima, maxima, bateria, ultimaLectura, intervalo
         ));
 
         // Genero lecturas hacia atrás cada "intervalo" minutos, con una pequeña variación

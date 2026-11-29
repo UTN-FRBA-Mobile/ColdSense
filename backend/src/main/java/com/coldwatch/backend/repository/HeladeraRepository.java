@@ -1,6 +1,7 @@
 package com.coldwatch.backend.repository;
 
 import com.coldwatch.backend.model.Heladera;
+import com.coldwatch.backend.model.Usuario;
 import org.springframework.stereotype.Repository;
 
 import java.util.Comparator;
@@ -20,8 +21,16 @@ public class HeladeraRepository {
     private final Map<Long, Heladera> heladeras = new ConcurrentHashMap<>();
     private final AtomicLong idGenerator = new AtomicLong(0);
 
+    /** Las de todos los usuarios (para el simulador). */
     public List<Heladera> findAll() {
         return heladeras.values().stream()
+                .sorted(Comparator.comparing(Heladera::id))
+                .toList();
+    }
+
+    public List<Heladera> findAllByUsuario(Usuario usuario) {
+        return heladeras.values().stream()
+                .filter(heladera -> heladera.esDe(usuario))
                 .sorted(Comparator.comparing(Heladera::id))
                 .toList();
     }
