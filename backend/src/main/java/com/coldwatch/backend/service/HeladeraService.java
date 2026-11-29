@@ -4,6 +4,7 @@ import com.coldwatch.backend.dto.HeladeraRequest;
 import com.coldwatch.backend.dto.ParametrosRequest;
 import com.coldwatch.backend.model.Heladera;
 import com.coldwatch.backend.model.Lectura;
+import com.coldwatch.backend.model.Usuario;
 import com.coldwatch.backend.repository.HeladeraRepository;
 import com.coldwatch.backend.repository.LecturaRepository;
 import org.springframework.http.HttpStatus;
@@ -12,6 +13,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
+/**
+ * Cada usuario ve y modifica solo sus heladeras: la de otro usuario responde 404, como si no existiera.
+ * El simulador de sensores usa listarTodas y registrarLecturaDelSensor, que no miran el dueño.
+ */
 @Service
 public class HeladeraService {
 
@@ -33,17 +38,23 @@ public class HeladeraService {
         this.notificacionService = notificacionService;
     }
 
-    public List<Heladera> listar() {
+    public List<Heladera> listar(Usuario usuario) {
+        return heladeraRepository.findAllByUsuario(usuario);
+    }
+
+    /** Las de todos los usuarios (para el simulador). */
+    public List<Heladera> listarTodas() {
         return heladeraRepository.findAll();
     }
 
-    public Heladera obtener(Long id) {
+    public Heladera obtener(Long id, Usuario usuario) {
         return heladeraRepository.findById(id)
+                .filter(heladera -> heladera.esDe(usuario))
                 .orElseThrow(() -> noEncontrada(id));
     }
 
-    public List<Lectura> ultimasLecturas(Long id, int limite) {
-        obtener(id); // tira 404 si no existe
+    public List<Lectura> ultimasLecturas(Long id, int limite, Usuario usuario) {
+        obtener(id, usuario); // tira 404 si no existe o es de otro usuario
         int limiteSeguro = Math.max(1, Math.min(limite, MAX_LECTURAS));
         return lecturaRepository.ultimas(id, limiteSeguro);
     }
@@ -51,16 +62,16 @@ public class HeladeraService {
     /**
      * Lecturas de un período (para el gráfico). Un mes con lecturas cada 10 min son ~4300.
      */
-    public List<Lectura> lecturasDesde(Long id, long desde) {
-        obtener(id); // tira 404 si no existe
+    public List<Lectura> lecturasDesde(Long id, long desde, Usuario usuario) {
+        obtener(id, usuario); // tira 404 si no existe o es de otro usuario
         return lecturaRepository.desde(id, desde, MAX_LECTURAS_PERIODO);
     }
 
-    public Heladera crear(HeladeraRequest request) {
+    public Heladera crear(HeladeraRequest request, Usuario usuario) {
         // Si se vincula un sensor encontrado, la primera lectura es la que está midiendo
         Double temperatura = request.temperaturaActual();
         if (request.numeroSerie() != null) {
-            temperatura = dispositivoService.vincular(request.numeroSerie()).temperaturaActual();
+            temperatura = dispositivoService.vincular(request.numeroSerie(), usuario).temperaturaActual();
         }
 
         Long fecha = temperatura != null ? System.currentTimeMillis() : null;
@@ -70,6 +81,7 @@ public class HeladeraService {
 
         Heladera nueva = heladeraRepository.save(new Heladera(
                 null,
+                usuario,
                 request.nombre().trim(),
                 temperatura,
                 request.temperaturaMinima(),
@@ -88,8 +100,8 @@ public class HeladeraService {
     /**
      * Modifica nombre, límites e intervalo. La temperatura se cambia con registrarLectura.
      */
-    public Heladera actualizar(Long id, HeladeraRequest request) {
-        Heladera actual = obtener(id);
+    public Heladera actualizar(Long id, HeladeraRequest request, Usuario usuario) {
+        Heladera actual = obtener(id, usuario);
         int intervalo = request.intervaloLecturaMinutos() != null
                 ? request.intervaloLecturaMinutos()
                 : actual.intervaloLecturaMinutos();
@@ -102,8 +114,8 @@ public class HeladeraService {
         ));
     }
 
-    public Heladera actualizarParametros(Long id, ParametrosRequest request) {
-        Heladera actual = obtener(id);
+    public Heladera actualizarParametros(Long id, ParametrosRequest request, Usuario usuario) {
+        Heladera actual = obtener(id, usuario);
 
         return heladeraRepository.save(actual.conParametros(
                 actual.nombre(),
@@ -114,11 +126,22 @@ public class HeladeraService {
     }
 
     /**
-     * Simula una lectura del sensor. Con temperatura null se simula una desconexión
-     * (se conserva la fecha de la última lectura válida).
+     * Simula una lectura del sensor de una heladera del usuario. Con temperatura null se simula
+     * una desconexión (se conserva la fecha de la última lectura válida).
      */
-    public Heladera registrarLectura(Long id, Double temperatura) {
-        Heladera actual = obtener(id);
+    public Heladera registrarLectura(Long id, Double temperatura, Usuario usuario) {
+        return registrarLectura(obtener(id, usuario), temperatura);
+    }
+
+    /** Lectura que manda el sensor desde el simulador: la heladera puede ser de cualquier usuario. */
+    public Heladera registrarLecturaDelSensor(Long id, Double temperatura) {
+        Heladera actual = heladeraRepository.findById(id)
+                .orElseThrow(() -> noEncontrada(id));
+        return registrarLectura(actual, temperatura);
+    }
+
+    private Heladera registrarLectura(Heladera actual, Double temperatura) {
+        Long id = actual.id();
         Heladera nueva;
 
         if (temperatura == null) {
@@ -134,7 +157,8 @@ public class HeladeraService {
         return nueva;
     }
 
-    public void eliminar(Long id) {
+    public void eliminar(Long id, Usuario usuario) {
+        obtener(id, usuario); // tira 404 si no existe o es de otro usuario
         if (!heladeraRepository.deleteById(id)) {
             throw noEncontrada(id);
         }
