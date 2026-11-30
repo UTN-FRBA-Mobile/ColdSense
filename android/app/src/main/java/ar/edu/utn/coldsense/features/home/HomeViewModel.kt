@@ -27,6 +27,10 @@ class HomeViewModel(
     private val _heladeras = MutableStateFlow<List<Heladera>>(emptyList())
     val heladeras = _heladeras.asStateFlow()
 
+    // Si ya respondió el servidor al menos una vez (para no mostrar "no tenés heladeras" antes de saberlo)
+    private val _cargadas = MutableStateFlow(false)
+    val cargadas = _cargadas.asStateFlow()
+
     // Estado de carga
     private val _isLoading = MutableStateFlow(false)
     val isLoading = _isLoading.asStateFlow()
@@ -35,13 +39,27 @@ class HomeViewModel(
     private val _isError = MutableStateFlow(false)
     val isError = _isError.asStateFlow()
 
+    // Si el usuario tocó Reintentar y todavía no volvió la respuesta (el botón muestra que está cargando)
+    private val _reintentando = MutableStateFlow(false)
+    val reintentando = _reintentando.asStateFlow()
+
     // Evita pedir la lista dos veces al mismo tiempo (ej: al volver a la app y por una alerta)
     @Volatile
     private var cargando = false
 
     /**
+     * Botón Reintentar del cartel de error. Si ya hay un pedido en curso no se manda otro:
+     * el botón queda cargando hasta que ese termine.
+     */
+    fun reintentar() {
+        _reintentando.value = true
+        loadHeladeras()
+    }
+
+    /**
      * Pide las heladeras. Se llama cada 3 segundos mientras se ve el Home y cuando llega una alerta.
-     * El spinner se muestra solo si todavía no hay nada; si no, la lista se actualiza sin taparla.
+     * El spinner se muestra solo hasta la primera respuesta; después la lista (o el cartel de
+     * "no tenés heladeras") se actualiza sin taparla.
      */
     fun loadHeladeras() {
 
@@ -49,13 +67,15 @@ class HomeViewModel(
         if (cargando)
             return
         cargando = true
-        _isLoading.value = _heladeras.value.isEmpty()
+        // Solo hasta la primera respuesta: con 0 heladeras la lista sigue vacía y el spinner taparía el cartel
+        _isLoading.value = !_cargadas.value
 
         viewModelScope.launch(Dispatchers.IO) {
 
             try {
                 val response = heladeraService.getHeladeras()
                 _heladeras.value = response
+                _cargadas.value = true
                 // El error se va solo cuando vuelve a responder (así no parpadea en cada intento)
                 _isError.value = false
 
@@ -64,6 +84,7 @@ class HomeViewModel(
                 Log.e("HomeViewModel", "Error al cargar los datos de heladeras: ${e.message}")
             } finally {
                 _isLoading.value = false
+                _reintentando.value = false
                 cargando = false
             }
         }

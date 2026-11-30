@@ -63,6 +63,7 @@
     <string name="home_titulo">My fridges</string>
     <string name="home_agregar_dispositivo">Add device</string>
     <string name="home_error_cargar">Couldn\'t load the fridges. Check your connection and try again.</string>
+    <string name="home_sin_heladeras">You have no active fridges</string>
 
     <!-- Configuración -->
     <string name="configuracion_apariencia">Appearance</string>

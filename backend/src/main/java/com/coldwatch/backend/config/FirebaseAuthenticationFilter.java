@@ -63,15 +63,19 @@ public class FirebaseAuthenticationFilter extends OncePerRequestFilter {
         // Sin token desde esta PC: es el usuario mock de los builds debug (la app corre en el emulador)
         // o el simulador de sensores (index.html), que no tiene login y usa sus propios endpoints.
         // Si mandan token se verifica igual; desde otra máquina o detrás de un proxy sigue siendo obligatorio.
-        // Modo demo: sin credenciales no se puede verificar ningún token, así que todo lo que viene
-        // de esta PC es el usuario demo (con el usuario mock de la app o con uno real, da igual)
-        if (esDeLaMismaPc(request) && (authorization == null || firebaseAuth == null)) {
+        if (esDeLaMismaPc(request) && authorization == null) {
             request.setAttribute(USUARIO_ATTRIBUTE, Usuario.demo(request.getHeader(HEADER_USUARIO_DEMO)));
             filterChain.doFilter(request, response);
             return;
         }
 
+        // Modo demo: sin credenciales no se puede verificar ningún token. Una llamada con token es de un
+        // usuario real (ej: entró con Google); no se la trata como el demo, porque vería sus heladeras de ejemplo
         if (firebaseAuth == null) {
+            if (authorization != null) {
+                log.warn("MODO DEMO: se rechazó una llamada con token de Firebase. "
+                        + "Configurá GOOGLE_APPLICATION_CREDENTIALS para usar cuentas reales.");
+            }
             writeUnauthorized(response);
             return;
         }
@@ -95,6 +99,8 @@ public class FirebaseAuthenticationFilter extends OncePerRequestFilter {
             request.setAttribute(USUARIO_ATTRIBUTE, usuario);
             filterChain.doFilter(request, response);
         } catch (FirebaseAuthException exception) {
+            // Sin el token: solo el motivo (vencido, de otro proyecto, firma inválida...)
+            log.warn("Token de Firebase rechazado ({}): {}", exception.getAuthErrorCode(), exception.getMessage());
             writeUnauthorized(response);
         }
     }

@@ -21,11 +21,18 @@ mvn spring-boot:run
 
 Queda escuchando en http://localhost:8080.
 
+**Ojo con el proyecto:** la clave y `FIREBASE_PROJECT_ID` tienen que ser del mismo proyecto que la app instalada.
+Los builds **debug** usan `android/app/src/debug/google-services.json` (`coldsense-49974`) y los **release**
+`android/app/google-services.json` (`coldsense-159a5`). Si no coinciden, todo responde 401 y el log del backend dice
+`incorrect "aud" (audience) claim`.
+
 ### Modo demo (sin credenciales)
 Si no configurás `GOOGLE_APPLICATION_CREDENTIALS`, el backend arranca igual en **modo demo** (lo avisa en el log):
 solo acepta llamadas desde esta PC (el emulador cuenta como esta PC) y no manda push. Sirve para probar la app
 con el usuario mock de los builds debug (`demo@coldsense.com` / `demo1234`) sin cuenta de Firebase.
-Como no se pueden verificar tokens, en modo demo todo lo que llega desde esta PC es el usuario demo:
+Como no se pueden verificar tokens, en modo demo las llamadas **sin** token desde esta PC son del usuario demo, y las
+llamadas **con** token (un usuario real, por ejemplo que entró con Google) se rechazan con 401, para que no vea las
+heladeras de ejemplo del demo:
 
 ```bash
 mvn spring-boot:run
