@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import ar.edu.utn.coldsense.R
+import ar.edu.utn.coldsense.features.device.add.AddDeviceScreen
 import ar.edu.utn.coldsense.features.device.detail.DetailScreen
 import ar.edu.utn.coldsense.features.device.edit.EditDeviceScreen
 import ar.edu.utn.coldsense.features.device.search.SearchDeviceScreen
@@ -29,9 +30,10 @@ import cafe.adriel.voyager.navigator.Navigator
 /**
  * Muestra la pantalla actual con la barra de navegación abajo.
  *
- * La barra solo aparece en las pantallas que tienen botón del medio (el Home y
- * el detalle de una heladera); las demás tienen su botón de volver. Se oculta
- * mientras el teclado está abierto, para no tapar los formularios.
+ * La barra aparece en Inicio, detalle, configuración y durante el flujo de
+ * agregar una heladera. El botón central permite iniciar ese flujo también
+ * desde Configuración. Se oculta mientras el teclado está abierto para no
+ * tapar los formularios.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -39,16 +41,33 @@ fun AppConBarra(navigator: Navigator) {
     val pantalla = navigator.lastItem
 
     val accionCentral = when (pantalla) {
-        is HomeScreen -> AccionCentral(R.string.nav_agregar, Icons.Default.Add) {
-            navigator.push(SearchDeviceScreen())
-        }
-        is DetailScreen -> AccionCentral(R.string.nav_editar, Icons.Default.Edit) {
-            navigator.push(EditDeviceScreen(pantalla.heladeraId))
-        }
+        is HomeScreen -> AccionCentral(
+            R.string.nav_agregar,
+            Icons.Default.Add,
+            onClick = { navigator.push(SearchDeviceScreen()) }
+        )
+        is SettingsScreen -> AccionCentral(
+            R.string.nav_agregar,
+            Icons.Default.Add,
+            onClick = { navigator.push(SearchDeviceScreen()) }
+        )
+        is SearchDeviceScreen, is AddDeviceScreen ->
+            AccionCentral(
+                label = R.string.nav_agregar,
+                icon = Icons.Default.Add,
+                onClick = null,
+                selected = true
+            )
+        is DetailScreen -> AccionCentral(
+            R.string.nav_editar,
+            Icons.Default.Edit,
+            onClick = { navigator.push(EditDeviceScreen(pantalla.heladeraId)) }
+        )
         else -> null
     }
 
-    val mostrarBarra = accionCentral != null && !WindowInsets.isImeVisible
+    val mostrarBarra =
+        (accionCentral != null || pantalla is SettingsScreen) && !WindowInsets.isImeVisible
 
     Column(modifier = Modifier.fillMaxSize()) {
 
@@ -68,13 +87,19 @@ fun AppConBarra(navigator: Navigator) {
 
         if (mostrarBarra) {
             NavigationBar(
-                selectedDestination = if (pantalla is HomeScreen) BottomNavDestination.Home else null,
+                selectedDestination = when (pantalla) {
+                    is HomeScreen -> BottomNavDestination.Home
+                    is SettingsScreen -> BottomNavDestination.Settings
+                    else -> null
+                },
                 onDestinationSelected = { destino ->
                     when (destino) {
                         BottomNavDestination.Home -> irAlHome(navigator)
                         BottomNavDestination.Settings -> {
-                            irAlHome(navigator)
-                            navigator.push(SettingsScreen())
+                            if (pantalla !is SettingsScreen) {
+                                irAlHome(navigator)
+                                navigator.push(SettingsScreen())
+                            }
                         }
                     }
                 },

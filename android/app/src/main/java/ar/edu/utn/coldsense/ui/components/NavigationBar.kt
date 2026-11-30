@@ -55,12 +55,14 @@ enum class BottomNavDestination(
 
 /**
  * Botón del medio de la barra: cambia según la pantalla (ej: agregar en el Home,
- * editar en el detalle de una heladera).
+ * editar en el detalle de una heladera). Puede quedar seleccionado durante el
+ * flujo de agregar, aunque no tenga una acción mientras ese flujo está abierto.
  */
 data class AccionCentral(
     @StringRes val label: Int,
     val icon: ImageVector,
-    val onClick: () -> Unit
+    val onClick: (() -> Unit)?,
+    val selected: Boolean = false
 )
 
 /**
@@ -142,13 +144,13 @@ fun NavigationBar(
                 onClick = { onDestinationSelected(home) }
             )
 
-            // Botón del medio: es una acción, no un destino, así que nunca queda seleccionado
+            // En el flujo de agregar puede permanecer resaltado aunque no sea accionable.
             if (accionCentral != null) {
                 NavigationItem(
                     modifier = Modifier.weight(1f),
                     label = accionCentral.label,
                     icon = accionCentral.icon,
-                    selected = false,
+                    selected = accionCentral.selected,
                     contentColor = contentColor,
                     onClick = accionCentral.onClick
                 )
@@ -187,7 +189,7 @@ private fun NavigationItem(
     icon: ImageVector,
     selected: Boolean,
     contentColor: Color,
-    onClick: () -> Unit
+    onClick: (() -> Unit)?
 ) {
     // Animación suave de color entre estado seleccionado y no seleccionado
     val tint by animateColorAsState(
@@ -211,7 +213,8 @@ private fun NavigationItem(
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
-                onClick = onClick
+                enabled = onClick != null,
+                onClick = { onClick?.invoke() }
             )
             .padding(vertical = 8.dp),
         contentAlignment = Alignment.Center
