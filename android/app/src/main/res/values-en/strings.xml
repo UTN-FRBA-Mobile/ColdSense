@@ -75,6 +75,19 @@
     <string name="configuracion_cerrar_sesion">Sign out</string>
     <string name="configuracion_cerrar_sesion_titulo">Sign out?</string>
     <string name="configuracion_cerrar_sesion_mensaje">You\'ll go back to the sign-in screen.</string>
+    <string name="configuracion_huella">Sign in with fingerprint</string>
+    <string name="configuracion_huella_descripcion">Asks for your fingerprint when you open the app</string>
+    <string name="configuracion_huella_no_disponible">Your phone has no fingerprint enrolled</string>
+
+    <!-- Huella (biometría) -->
+    <string name="huella_titulo">Sign in to ColdSense</string>
+    <string name="huella_subtitulo">Use your fingerprint to continue</string>
+    <string name="huella_activar_titulo">Enable fingerprint</string>
+    <string name="huella_activar_subtitulo">Confirm with your fingerprint to enable it</string>
+    <string name="huella_cancelar">Cancel</string>
+    <string name="huella_entrar">Sign in with fingerprint</string>
+    <string name="huella_otra_cuenta">Use another account</string>
+    <string name="huella_bloqueado">Your session is protected with your fingerprint</string>
 
     <!-- Notificaciones -->
     <string name="notificaciones_canal_nombre">Temperature alerts</string>

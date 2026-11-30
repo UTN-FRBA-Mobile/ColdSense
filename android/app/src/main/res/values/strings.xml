@@ -80,6 +80,19 @@
     <string name="configuracion_cerrar_sesion">Cerrar sesión</string>
     <string name="configuracion_cerrar_sesion_titulo">¿Cerrar sesión?</string>
     <string name="configuracion_cerrar_sesion_mensaje">Vas a volver a la pantalla de inicio de sesión.</string>
+    <string name="configuracion_huella">Entrar con huella</string>
+    <string name="configuracion_huella_descripcion">Al abrir la app te pide la huella en vez de entrar directo</string>
+    <string name="configuracion_huella_no_disponible">Tu celular no tiene una huella registrada</string>
+
+    <!-- Huella (biometría) -->
+    <string name="huella_titulo">Entrar a ColdSense</string>
+    <string name="huella_subtitulo">Usá tu huella para continuar</string>
+    <string name="huella_activar_titulo">Activar huella</string>
+    <string name="huella_activar_subtitulo">Confirmá con tu huella para activarla</string>
+    <string name="huella_cancelar">Cancelar</string>
+    <string name="huella_entrar">Entrar con huella</string>
+    <string name="huella_otra_cuenta">Usar otra cuenta</string>
+    <string name="huella_bloqueado">Tu sesión está protegida con huella</string>
 
     <!-- Notificaciones -->
     <string name="notificaciones_canal_nombre">Alertas de temperatura</string>

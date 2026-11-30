@@ -21,15 +21,23 @@ import ar.edu.utn.coldsense.data.auth.AuthError
 data class LoginUiState(
     val isLoading: Boolean = false,
     @StringRes val errorMessage: Int? = null,
-    val isAuthenticated: Boolean = false
+    val isAuthenticated: Boolean = false,
+    // Hay sesión abierta pero falta poner la huella para entrar
+    val huellaPendiente: Boolean = false,
+    // Mensaje del sistema cuando la huella falla (ej: demasiados intentos)
+    val errorHuella: String? = null
 )
 
 class LoginViewModel(
-    private val authService: AuthService
+    private val authService: AuthService,
+    requiereHuella: Boolean
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
-        LoginUiState(isAuthenticated = authService.isSignedIn)
+        LoginUiState(
+            isAuthenticated = authService.isSignedIn,
+            huellaPendiente = authService.isSignedIn && requiereHuella
+        )
     )
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
@@ -45,6 +53,22 @@ class LoginViewModel(
         executeAuth {
             val idToken = getIdToken() ?: return@executeAuth null
             authService.signInWithGoogle(idToken)
+        }
+    }
+
+    fun huellaAceptada() {
+        _uiState.update { it.copy(huellaPendiente = false, errorHuella = null) }
+    }
+
+    fun huellaFallida(mensaje: CharSequence?) {
+        _uiState.update { it.copy(errorHuella = mensaje?.toString()) }
+    }
+
+    /** Cierra la sesión guardada para entrar con otro usuario (o con la contraseña). */
+    fun usarOtraCuenta() {
+        viewModelScope.launch {
+            authService.signOut()
+            _uiState.update { LoginUiState() }
         }
     }
 
@@ -122,7 +146,8 @@ class LoginViewModel(
 }
 
 class LoginViewModelFactory(
-    private val authService: AuthService
+    private val authService: AuthService,
+    private val requiereHuella: Boolean
 ) : ViewModelProvider.Factory {
 
     @Suppress("UNCHECKED_CAST")
@@ -130,6 +155,6 @@ class LoginViewModelFactory(
         if (!modelClass.isAssignableFrom(LoginViewModel::class.java)) {
             throw IllegalArgumentException("ViewModel no soportado: ${modelClass.name}")
         }
-        return LoginViewModel(authService) as T
+        return LoginViewModel(authService, requiereHuella) as T
     }
 }

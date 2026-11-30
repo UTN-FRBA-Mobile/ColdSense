@@ -67,6 +67,12 @@ import ar.edu.utn.coldsense.data.auth.crearAuthService
 import ar.edu.utn.coldsense.features.auth.LoginScreen
 import ar.edu.utn.coldsense.ui.components.ConfirmDeleteDialog
 import kotlinx.coroutines.launch
+import ar.edu.utn.coldsense.data.auth.Huella
+import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.foundation.selection.toggleable
+import androidx.fragment.app.FragmentActivity
 
 /*
  * ================================================================
@@ -88,16 +94,48 @@ class SettingsScreen : Screen {
         val authService = remember(context) { crearAuthService(context) }
         val coroutineScope = rememberCoroutineScope()
 
+        // Huella: solo se puede activar si el celular tiene una registrada
+        val huellaDisponible = remember(context) { Huella.disponible(context) }
+        var huellaActivada by remember { mutableStateOf(Huella.activada(context)) }
+        val tituloActivar = stringResource(R.string.huella_activar_titulo)
+        val subtituloActivar = stringResource(R.string.huella_activar_subtitulo)
+        val cancelar = stringResource(R.string.huella_cancelar)
+
         SettingsContent(
             modoTema = modoTema,
             onModoTemaClick = PreferenciasTema::cambiar,
             idioma = idioma,
             onIdiomaClick = { nuevo -> activity?.let { PreferenciasIdioma.cambiar(it, nuevo) } },
+            huellaDisponible = huellaDisponible,
+            huellaActivada = huellaActivada,
+            onHuellaChange = { activar ->
+                if (activar) {
+                    // Para activarla se confirma con la huella, así se sabe que funciona
+                    (activity as? FragmentActivity)?.let {
+                        Huella.autenticar(
+                            activity = it,
+                            titulo = tituloActivar,
+                            subtitulo = subtituloActivar,
+                            cancelar = cancelar,
+                            onExito = {
+                                Huella.cambiar(context, true)
+                                huellaActivada = true
+                            },
+                            onError = { }
+                        )
+                    }
+                } else {
+                    Huella.cambiar(context, false)
+                    huellaActivada = false
+                }
+            },
             // Vuelvo al login y borro el historial, así "atrás" no regresa a la app
             onLogout = {
                 coroutineScope.launch {
                     viewModel.cerrarSesion()
                     authService.signOut()
+                    // Sin sesión guardada la huella no tiene qué desbloquear
+                    Huella.cambiar(context, false)
                     navigator?.replaceAll(LoginScreen())
                 }
             },
@@ -117,6 +155,9 @@ fun SettingsContent(
     onModoTemaClick: (ModoTema) -> Unit,
     idioma: Idioma,
     onIdiomaClick: (Idioma) -> Unit,
+    huellaDisponible: Boolean,
+    huellaActivada: Boolean,
+    onHuellaChange: (Boolean) -> Unit,
     onLogout: () -> Unit,
     onBack: () -> Unit
 ) {
@@ -179,6 +220,12 @@ fun SettingsContent(
             Spacer(modifier = Modifier.height(8.dp))
 
             SeccionTitulo(texto = stringResource(R.string.configuracion_cuenta))
+
+            OpcionHuella(
+                disponible = huellaDisponible,
+                activada = huellaActivada,
+                onChange = onHuellaChange
+            )
 
             BotonCerrarSesion(onClick = { showLogoutDialog = true })
         }
@@ -298,6 +345,60 @@ private fun Opcion(
                 selectedColor = ColdSenseTheme.colors.primary,
                 unselectedColor = ColdSenseTheme.colors.textSecondary
             )
+        )
+    }
+}
+
+/** Interruptor para entrar con huella. Si el celular no tiene huella, queda deshabilitado. */
+@Composable
+private fun OpcionHuella(
+    disponible: Boolean,
+    activada: Boolean,
+    onChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .border(1.dp, ColdSenseTheme.colors.border, RoundedCornerShape(12.dp))
+            .toggleable(
+                value = activada && disponible,
+                enabled = disponible,
+                role = Role.Switch,
+                onValueChange = onChange
+            )
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = Icons.Default.Fingerprint,
+            contentDescription = null,
+            tint = ColdSenseTheme.colors.textSecondary,
+            modifier = Modifier.size(20.dp)
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.configuracion_huella),
+                fontSize = 15.sp,
+                color = ColdSenseTheme.colors.textPrimary
+            )
+            Text(
+                text = stringResource(
+                    if (disponible) R.string.configuracion_huella_descripcion
+                    else R.string.configuracion_huella_no_disponible
+                ),
+                fontSize = 12.sp,
+                color = ColdSenseTheme.colors.textSecondary
+            )
+        }
+        Spacer(modifier = Modifier.width(8.dp))
+        // El click lo maneja la fila entera
+        Switch(
+            checked = activada && disponible,
+            onCheckedChange = null,
+            enabled = disponible,
+            colors = SwitchDefaults.colors(checkedTrackColor = ColdSenseTheme.colors.primary)
         )
     }
 }

@@ -5,7 +5,6 @@ import android.graphics.Color
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -18,6 +17,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.fragment.app.FragmentActivity
 import cafe.adriel.voyager.navigator.Navigator
 import ar.edu.utn.coldsense.data.preferencias.PreferenciasTema
 import ar.edu.utn.coldsense.features.auth.LoginScreen
@@ -27,7 +27,8 @@ import ar.edu.utn.coldsense.ui.theme.AppTheme
 import android.content.Context
 import ar.edu.utn.coldsense.data.preferencias.PreferenciasIdioma
 
-class MainActivity : ComponentActivity() {
+// FragmentActivity (y no ComponentActivity) porque el cartel de la huella la necesita
+class MainActivity : FragmentActivity() {
 
     // Si rechaza alguno, se vuelve a pedir al abrir la app
     private val pedirPermisos = registerForActivityResult(

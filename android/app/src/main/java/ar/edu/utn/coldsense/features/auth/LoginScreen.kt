@@ -45,6 +45,13 @@ import ar.edu.utn.coldsense.features.home.HomeScreen
 import androidx.compose.ui.res.stringResource
 import ar.edu.utn.coldsense.R
 import ar.edu.utn.coldsense.data.auth.AuthError
+import ar.edu.utn.coldsense.data.auth.Huella
+import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material3.Icon
+import androidx.fragment.app.FragmentActivity
 
 class LoginScreen : Screen {
 
@@ -56,16 +63,49 @@ class LoginScreen : Screen {
         val credentialManager = remember(context) {
             CredentialManager.create(context)
         }
+        val activity = LocalActivity.current as? FragmentActivity
         val factory = remember(appContext) {
-            LoginViewModelFactory(crearAuthService(appContext))
+            LoginViewModelFactory(crearAuthService(appContext), Huella.requerida(appContext))
         }
         val viewModel: LoginViewModel = viewModel(factory = factory)
         val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-        LaunchedEffect(state.isAuthenticated) {
-            if (state.isAuthenticated) {
+        // Con la huella activada, la sesión guardada no entra hasta que se pone la huella
+        LaunchedEffect(state.isAuthenticated, state.huellaPendiente) {
+            if (state.isAuthenticated && !state.huellaPendiente) {
                 navigator?.replace(HomeScreen())
             }
+        }
+
+        if (state.huellaPendiente) {
+            val titulo = stringResource(R.string.huella_titulo)
+            val subtitulo = stringResource(R.string.huella_subtitulo)
+            val cancelar = stringResource(R.string.huella_cancelar)
+            val pedirHuella = {
+                activity?.let {
+                    Huella.autenticar(
+                        activity = it,
+                        titulo = titulo,
+                        subtitulo = subtitulo,
+                        cancelar = cancelar,
+                        onExito = viewModel::huellaAceptada,
+                        onError = viewModel::huellaFallida
+                    )
+                }
+            }
+
+            // Se pide apenas se abre la app; si la cancela, queda el botón para reintentar
+            LaunchedEffect(Unit) { pedirHuella() }
+
+            HuellaContent(
+                error = state.errorHuella,
+                onPedirHuella = { pedirHuella() },
+                onOtraCuenta = {
+                    Huella.cambiar(appContext, false)
+                    viewModel.usarOtraCuenta()
+                }
+            )
+            return
         }
 
         LoginContent(
@@ -200,6 +240,63 @@ private fun LoginContent(
                     else R.string.login_ir_a_registro
                 )
             )
+        }
+    }
+}
+
+/** Pantalla de bloqueo: hay una sesión guardada y se entra con la huella. */
+@Composable
+private fun HuellaContent(
+    error: String?,
+    onPedirHuella: () -> Unit,
+    onOtraCuenta: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = "ColdSense",
+            style = MaterialTheme.typography.headlineLarge
+        )
+
+        Text(
+            text = stringResource(R.string.huella_bloqueado),
+            modifier = Modifier.padding(top = 8.dp, bottom = 32.dp)
+        )
+
+        Icon(
+            imageVector = Icons.Default.Fingerprint,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(72.dp)
+        )
+
+        error?.let { message ->
+            Text(
+                text = message,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(top = 16.dp)
+            )
+        }
+
+        Button(
+            onClick = onPedirHuella,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 32.dp)
+        ) {
+            Text(stringResource(R.string.huella_entrar))
+        }
+
+        TextButton(
+            onClick = onOtraCuenta,
+            modifier = Modifier.padding(top = 8.dp)
+        ) {
+            Text(stringResource(R.string.huella_otra_cuenta))
         }
     }
 }

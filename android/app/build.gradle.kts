@@ -90,4 +90,7 @@ dependencies {
     implementation(libs.logging.interceptor)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.firebase.messaging)
+    // Login con huella (BiometricPrompt necesita una FragmentActivity)
+    implementation(libs.androidx.biometric)
+    implementation(libs.androidx.fragment)
 }
