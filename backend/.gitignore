@@ -1,0 +1,10 @@
+target/
+
+# Clave de la cuenta de servicio de Firebase: es secreta, nunca se sube
+firebase-credenciales.json
+.idea/
+*.iml
+.vscode/
+.DS_Store
+serviceAccountKey.json
+firebase-service-account*.json

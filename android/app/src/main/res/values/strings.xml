@@ -1,0 +1,237 @@
+<resources>
+    <string name="app_name" translatable="false">ColdSense</string>
+
+    <!-- Comunes -->
+    <string name="comun_volver">Volver</string>
+    <string name="comun_cancelar">Cancelar</string>
+    <string name="comun_continuar">Continuar</string>
+    <string name="comun_reintentar">Reintentar</string>
+    <string name="comun_configuracion">Configuración</string>
+    <string name="comun_aceptar">Aceptar</string>
+
+    <!-- Mensaje de error y diálogo de confirmación -->
+    <string name="error_titulo">Algo salió mal</string>
+    <string name="error_icono">Error</string>
+    <string name="error_inesperado">Ocurrió un error inesperado. Por favor, inténtelo de nuevo.</string>
+    <string name="confirmar_icono">Advertencia</string>
+    <string name="eliminar_dispositivo_titulo">¿Eliminar dispositivo?</string>
+    <string name="eliminar_dispositivo_mensaje">Esta acción no se puede deshacer. Se eliminará la heladera y todo su historial de lecturas asociado.</string>
+    <string name="eliminar_dispositivo_confirmar">Eliminar</string>
+
+    <!-- Barra de navegación -->
+    <string name="nav_inicio">Inicio</string>
+    <string name="nav_agregar">Agregar</string>
+    <string name="nav_editar">Editar</string>
+    <string name="nav_configuracion">Configuración</string>
+
+    <!-- Estado de la heladera -->
+    <string name="estado_normal">Normal</string>
+    <string name="estado_en_alerta">En alerta</string>
+    <string name="estado_sin_conexion">Sin conexión</string>
+
+    <!-- Última lectura -->
+    <string name="ultima_lectura_sin_datos">sin datos</string>
+    <string name="ultima_lectura_hoy">hoy %1$s</string>
+
+    <!-- Login -->
+    <string name="login_subtitulo">Monitoreá el estado de tus heladeras</string>
+    <string name="login_subtitulo_registro">Creá una cuenta para continuar</string>
+    <string name="login_email">Email</string>
+    <string name="login_contrasena">Contraseña</string>
+    <string name="login_contrasena_ayuda">Usá al menos 6 caracteres</string>
+    <string name="login_iniciar_sesion">Iniciar sesión</string>
+    <string name="login_crear_cuenta">Crear cuenta</string>
+    <string name="login_separador">o</string>
+    <string name="login_continuar_con_google">Continuar con Google</string>
+    <string name="login_ir_a_registro">¿No tenés cuenta? Registrate</string>
+    <string name="login_ir_a_inicio_sesion">¿Ya tenés cuenta? Iniciá sesión</string>
+
+    <!-- Errores de login -->
+    <string name="login_error_completar_campos">Completá email y contraseña</string>
+    <string name="login_error_email_invalido">Ingresá un email válido</string>
+    <string name="login_error_contrasena_corta">La contraseña debe tener al menos 6 caracteres</string>
+    <string name="login_error_email_en_uso">Ya existe una cuenta con ese email</string>
+    <string name="login_error_credenciales">El email o la contraseña son incorrectos</string>
+    <string name="login_error_demasiados_intentos">Hubo demasiados intentos. Probá de nuevo más tarde.</string>
+    <string name="login_error_metodo_deshabilitado">Habilitá este método de acceso en Firebase.</string>
+    <string name="login_error_sin_conexion">No se pudo conectar. Revisá tu conexión.</string>
+    <string name="login_error_firebase_sin_configurar">Firebase no está configurado. Agregá google-services.json al módulo Android.</string>
+    <string name="login_error_google">No se pudo iniciar sesión con Google. Intentá de nuevo.</string>
+    <string name="login_error_google_sin_cliente">Falta el cliente OAuth web. Descargá el google-services.json actualizado de Firebase.</string>
+    <string name="login_error_google_credencial">Google devolvió una credencial incompatible.</string>
+    <string name="login_error_generico">No se pudo completar la operación. Intentá de nuevo.</string>
+
+    <!-- Home -->
+    <string name="home_titulo">Mis heladeras</string>
+    <string name="home_agregar_dispositivo">Agregar dispositivo</string>
+    <string name="home_error_cargar">No se pudieron cargar las heladeras. Revisá tu conexión e intentá de nuevo.</string>
+    <string name="home_sin_heladeras">No tenés heladeras activas</string>
+
+    <!-- Configuración -->
+    <string name="configuracion_apariencia">Apariencia</string>
+    <string name="tema_sistema">Igual que el celular</string>
+    <string name="tema_claro">Claro</string>
+    <string name="tema_oscuro">Oscuro</string>
+    <string name="configuracion_idioma">Idioma</string>
+    <string name="idioma_sistema">Igual que el celular</string>
+    <!-- Cada idioma se muestra con su nombre en ese idioma, así se reconoce aunque no entiendas el actual -->
+    <string name="idioma_espanol" translatable="false">Español</string>
+    <string name="idioma_ingles" translatable="false">English</string>
+    <string name="configuracion_cuenta">Cuenta</string>
+    <string name="configuracion_cerrar_sesion">Cerrar sesión</string>
+    <string name="configuracion_cerrar_sesion_titulo">¿Cerrar sesión?</string>
+    <string name="configuracion_cerrar_sesion_mensaje">Vas a volver a la pantalla de inicio de sesión.</string>
+    <string name="configuracion_huella">Entrar con huella</string>
+    <string name="configuracion_huella_descripcion">Al abrir la app te pide la huella en vez de entrar directo</string>
+    <string name="configuracion_huella_no_disponible">Tu celular no tiene una huella registrada</string>
+
+    <!-- Huella (biometría) -->
+    <string name="huella_titulo">Entrar a ColdSense</string>
+    <string name="huella_subtitulo">Usá tu huella para continuar</string>
+    <string name="huella_activar_titulo">Activar huella</string>
+    <string name="huella_activar_subtitulo">Confirmá con tu huella para activarla</string>
+    <string name="huella_cancelar">Cancelar</string>
+    <string name="huella_entrar">Entrar con huella</string>
+    <string name="huella_otra_cuenta">Usar otra cuenta</string>
+    <string name="huella_bloqueado">Tu sesión está protegida con huella</string>
+
+    <!-- Notificaciones -->
+    <string name="notificaciones_canal_nombre">Alertas de temperatura</string>
+    <string name="notificaciones_canal_descripcion">Avisos cuando una heladera sale de rango o pierde conexión</string>
+
+    <!-- Validaciones de los formularios -->
+    <string name="validacion_nombre_vacio">Ingresá un nombre para el dispositivo.</string>
+    <string name="validacion_minima_no_numero">La temperatura mínima debe ser un número.</string>
+    <string name="validacion_maxima_no_numero">La temperatura máxima debe ser un número.</string>
+    <string name="validacion_minima_mayor_que_maxima">La temperatura mínima no puede ser mayor que la máxima.</string>
+    <string name="validacion_intervalo_minimo">El intervalo debe ser de al menos 1 minuto.</string>
+    <string name="validacion_ssid_wifi">Elegí o ingresá una red Wi-Fi.</string>
+    <string name="validacion_clave_wifi">Ingresá la clave de la red Wi-Fi.</string>
+
+    <!-- Campos de los formularios -->
+    <string name="campo_nombre">Nombre del dispositivo</string>
+    <string name="campo_nombre_ejemplo">Ej: Heladera Bar</string>
+    <string name="campo_temp_minima">Temp. mínima (°C)</string>
+    <string name="campo_temp_minima_ejemplo">Ej: 2</string>
+    <string name="campo_temp_maxima">Temp. máxima (°C)</string>
+    <string name="campo_temp_maxima_ejemplo">Ej: 6</string>
+    <string name="campo_intervalo">Intervalo de lectura (minutos)</string>
+    <string name="campo_intervalo_ejemplo">Ej: 10</string>
+
+    <!-- Búsqueda de dispositivos -->
+    <string name="buscar_titulo">Agregar dispositivo</string>
+    <string name="buscar_buscando">Buscando dispositivos…</string>
+    <string name="buscar_ayuda">Asegurate de que el sensor esté encendido y cerca del bridge.</string>
+    <plurals name="buscar_encontrados">
+        <item quantity="one">Encontramos %d dispositivo nuevo</item>
+        <item quantity="many">Encontramos %d dispositivos nuevos</item>
+        <item quantity="other">Encontramos %d dispositivos nuevos</item>
+    </plurals>
+    <string name="buscar_tocar_para_configurar">Tocá el dispositivo para ponerle nombre y configurarlo.</string>
+    <string name="buscar_sin_resultados">No encontramos dispositivos nuevos</string>
+    <string name="buscar_sin_resultados_ayuda">Revisá que el sensor esté encendido y cerca del bridge, y volvé a buscar.</string>
+    <string name="buscar_de_nuevo">Buscar de nuevo</string>
+    <string name="buscar_error">No se pudo buscar dispositivos. Revisá tu conexión e intentá de nuevo.</string>
+    <string name="dispositivo_numero_serie">N° de serie: %1$s</string>
+    <string name="dispositivo_lectura_actual">Lectura actual: %1$s</string>
+
+    <!-- Alta de dispositivo -->
+    <string name="agregar_titulo">Configurar dispositivo</string>
+    <string name="agregar_descripcion">Ponele un nombre y configurá los límites de la heladera donde instalaste el sensor.</string>
+    <string name="campo_ssid_wifi">Red Wi-Fi (SSID)</string>
+    <string name="campo_ssid_wifi_ejemplo">Elegí una red o escribí su nombre</string>
+    <string name="campo_clave_wifi">Clave Wi-Fi</string>
+    <string name="campo_clave_wifi_ejemplo">Ingresá la clave de la red</string>
+    <string name="wifi_buscar_redes">Buscar redes Wi-Fi</string>
+    <string name="wifi_buscar_redes_cargando">Buscando redes…</string>
+    <string name="wifi_permiso_denegado">Hace falta permiso de ubicación para listar redes. También podés escribir el SSID.</string>
+    <string name="wifi_sin_redes">No se encontraron redes. Verificá Wi-Fi y Ubicación, o escribí el SSID.</string>
+    <string name="wifi_error_escaneo">No se pudieron listar las redes. Podés escribir el SSID manualmente.</string>
+    <string name="wifi_ayuda">Android requiere permiso de ubicación para listar redes. El SSID se carga automáticamente; la clave se ingresa manualmente.</string>
+    <string name="agregar_guardar">Guardar dispositivo</string>
+    <string name="agregar_error">No se pudo agregar el dispositivo. Revisá tu conexión e intentá de nuevo.</string>
+
+    <!-- Edición de parámetros -->
+    <string name="editar_titulo">Editar parámetros</string>
+    <string name="editar_ayuda_rango">Si la temperatura sale de este rango, la heladera pasa a estar en alerta.</string>
+    <string name="editar_guardar">Guardar cambios</string>
+    <string name="editar_error_cargar">No se pudieron cargar los parámetros. Revisá tu conexión e intentá de nuevo.</string>
+    <string name="editar_error_guardar">No se pudieron guardar los cambios. Revisá tu conexión e intentá de nuevo.</string>
+
+    <!-- Detalle de la heladera -->
+    <string name="detalle_estado_actual">Estado actual</string>
+    <string name="detalle_ultima_lectura">Última lectura: %1$s</string>
+    <string name="detalle_rango_configurado">Rango configurado</string>
+    <string name="detalle_minima">Mín:</string>
+    <string name="detalle_maxima">Máx:</string>
+    <string name="detalle_estado_sensor">Estado del sensor</string>
+    <string name="detalle_sensor_conectado">Conectado</string>
+    <string name="detalle_bateria">Batería: %1$s</string>
+    <string name="detalle_ultimas_lecturas">Últimas lecturas</string>
+    <string name="detalle_ver_todas">Ver todas</string>
+    <string name="detalle_eliminar">Eliminar dispositivo</string>
+    <string name="detalle_error_cargar">No se pudo cargar el detalle de la heladera. Revisá tu conexión e intentá de nuevo.</string>
+    <string name="detalle_error_eliminar">No se pudo eliminar el dispositivo. Intentá de nuevo.</string>
+    <string name="lecturas_vacio">Todavía no hay lecturas registradas.</string>
+
+    <!-- Gráfico de temperatura -->
+    <string name="serie_promedio">Promedio</string>
+    <string name="serie_maxima">Máxima</string>
+    <string name="serie_minima">Mínima</string>
+    <string name="periodo_1_hora">1 hora</string>
+    <string name="periodo_24_horas">24 horas</string>
+    <string name="periodo_7_dias">7 días</string>
+    <string name="periodo_1_mes">1 mes</string>
+    <string name="grafico_valores_por_hora">Valores por hora</string>
+    <string name="grafico_valores_por_6_horas">Valores por 6 horas</string>
+    <string name="grafico_valores_por_dia">Valores por día</string>
+    <string name="grafico_error">No se pudo cargar el gráfico.\nTocá para reintentar.</string>
+    <string name="grafico_sin_lecturas">Sin lecturas en este período</string>
+    <string name="grafico_limite_maximo">Máx %1$s</string>
+    <string name="grafico_limite_minimo">Mín %1$s</string>
+
+    <!-- Historial de lecturas -->
+    <string name="lecturas_titulo">Historial de lecturas</string>
+    <string name="lecturas_error_cargar">No se pudo cargar el historial. Revisá tu conexión e intentá de nuevo.</string>
+    <string name="lecturas_rango_configurado">Rango configurado: %1$s a %2$s</string>
+    <plurals name="lecturas_resumen">
+        <item quantity="one">Resumen de la última lectura</item>
+        <item quantity="many">Resumen de las últimas %d lecturas</item>
+        <item quantity="other">Resumen de las últimas %d lecturas</item>
+    </plurals>
+    <string name="lecturas_todas_en_rango">Todas las lecturas estuvieron dentro del rango.</string>
+    <plurals name="lecturas_fuera_de_rango">
+        <item quantity="one">%d lectura fuera de rango.</item>
+        <item quantity="many">%d lecturas fuera de rango.</item>
+        <item quantity="other">%d lecturas fuera de rango.</item>
+    </plurals>
+    <string name="lecturas_fuera_de_rango_icono">Fuera de rango</string>
+
+    <!-- Compartir heladera -->
+    <string name="compartir_titulo">Compartir heladera</string>
+    <string name="compartir_descripcion">Ingresá el email de la persona que querés invitar a ver \"%1$s\". Le va a llegar una notificación para aceptar la invitación.</string>
+    <string name="compartir_email">Email</string>
+    <string name="compartir_enviar">Enviar invitación</string>
+    <string name="compartir_enviada">Listo, le enviamos la invitación a %1$s.</string>
+    <string name="compartir_error_no_existe">El usuario con ese mail no existe</string>
+    <string name="compartir_error_vos_mismo">No te podés invitar a vos mismo</string>
+    <string name="compartir_error_ya_tiene">Esa persona ya ve esta heladera o tiene una invitación pendiente</string>
+    <string name="compartir_error_email_invalido">Ingresá un email válido</string>
+    <string name="compartir_error_generico">No se pudo enviar la invitación. Revisá tu conexión e intentá de nuevo.</string>
+    <string name="detalle_compartir">Compartir</string>
+    <string name="detalle_dejar_de_ver">Dejar de ver esta heladera</string>
+    <string name="dejar_de_ver_titulo">¿Dejar de ver esta heladera?</string>
+    <string name="dejar_de_ver_mensaje">Te la compartió otra persona. Vas a dejar de verla y de recibir sus alertas.</string>
+    <string name="dejar_de_ver_confirmar">Dejar de ver</string>
+
+    <!-- Bandeja de notificaciones (campanita) -->
+    <string name="notificaciones_titulo">Notificaciones</string>
+    <string name="notificaciones_vacio">No tenés ninguna notificación</string>
+    <string name="notificaciones_error">No se pudieron cargar las notificaciones. Revisá tu conexión e intentá de nuevo.</string>
+    <string name="notificaciones_aceptar">Aceptar</string>
+    <string name="notificaciones_rechazar">Rechazar</string>
+    <string name="notificaciones_aceptada">Aceptaste la invitación</string>
+    <string name="notificaciones_rechazada">Rechazaste la invitación</string>
+    <string name="notificaciones_error_responder">No se pudo responder la invitación. Intentá de nuevo.</string>
+    <string name="notificaciones_sin_leer">Sin leer</string>
+</resources>
