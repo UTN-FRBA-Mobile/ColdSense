@@ -11,5 +11,7 @@ data class Heladera(
     val temperaturaMaxima: Double,
     val bateria: Int? = null,
     val ultimaLectura: Long? = null,
-    val intervaloLecturaMinutos: Int = 10
+    val intervaloLecturaMinutos: Int = 10,
+    // false si es de otro usuario que la compartió (no se puede compartir ni eliminar, solo dejar de ver)
+    val propia: Boolean = true
 )

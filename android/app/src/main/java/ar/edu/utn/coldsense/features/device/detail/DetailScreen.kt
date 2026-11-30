@@ -55,6 +55,8 @@ import androidx.compose.ui.unit.sp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import ar.edu.utn.coldsense.features.device.lecturas.LecturasScreen
+import ar.edu.utn.coldsense.features.device.compartir.CompartirScreen
+import androidx.compose.material.icons.filled.Share
 import ar.edu.utn.coldsense.model.Heladera
 import ar.edu.utn.coldsense.model.HeladeraStatus
 import ar.edu.utn.coldsense.model.Lectura
@@ -97,6 +99,7 @@ class DetailScreen(
             viewModel = viewModel,
             onBack = { navigator?.pop() },
             onVerTodas = { navigator?.push(LecturasScreen(heladeraId)) },
+            onCompartir = { nombre -> navigator?.push(CompartirScreen(heladeraId, nombre)) },
             onDeleted = { navigator?.pop() }
         )
     }
@@ -113,6 +116,7 @@ fun DeviceDetailContent(
     viewModel: DetailViewModel,
     onBack: () -> Unit,
     onVerTodas: () -> Unit,
+    onCompartir: (String) -> Unit,
     onDeleted: () -> Unit
 ) {
 
@@ -157,9 +161,14 @@ fun DeviceDetailContent(
 
         Column(modifier = Modifier.fillMaxSize()) {
 
+            // Compartir solo el dueño (una compartida no se puede volver a compartir)
+            val heladeraHeader = heladera
             DetailHeader(
-                title = heladera?.nombre.orEmpty(),
-                onBack = onBack
+                title = heladeraHeader?.nombre.orEmpty(),
+                onBack = onBack,
+                onCompartir = heladeraHeader
+                    ?.takeIf { it.propia }
+                    ?.let { { onCompartir(it.nombre) } }
             )
 
             val heladeraActual = heladera
@@ -189,7 +198,12 @@ fun DeviceDetailContent(
 
         // Diálogo de confirmación
         if (showDeleteDialog) {
+            val propia = heladera?.propia ?: true
             ConfirmDeleteDialog(
+                // Si es compartida no se elimina: solo deja de verla
+                title = stringResource(if (propia) R.string.eliminar_dispositivo_titulo else R.string.dejar_de_ver_titulo),
+                message = stringResource(if (propia) R.string.eliminar_dispositivo_mensaje else R.string.dejar_de_ver_mensaje),
+                confirmText = stringResource(if (propia) R.string.eliminar_dispositivo_confirmar else R.string.dejar_de_ver_confirmar),
                 isLoading = isDeleting,
                 onConfirm = { viewModel.confirmDelete(heladeraId) },
                 onDismiss = viewModel::onDismissDelete
@@ -219,7 +233,8 @@ fun DeviceDetailContent(
 @Composable
 private fun DetailHeader(
     title: String,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onCompartir: (() -> Unit)?
 ) {
     Row(
         modifier = Modifier
@@ -247,9 +262,19 @@ private fun DetailHeader(
             overflow = TextOverflow.Ellipsis
         )
 
-        // Espacio del mismo ancho que el botón de volver, para centrar el título
-        // (editar está en la barra de abajo)
-        Spacer(modifier = Modifier.size(48.dp))
+        // Compartir con otro usuario (solo el dueño). Si no, un espacio del mismo
+        // ancho que el botón de volver, para centrar el título (editar está en la barra de abajo)
+        if (onCompartir != null) {
+            IconButton(onClick = onCompartir) {
+                Icon(
+                    imageVector = Icons.Default.Share,
+                    contentDescription = stringResource(R.string.detalle_compartir),
+                    tint = ColdSenseTheme.colors.primary
+                )
+            }
+        } else {
+            Spacer(modifier = Modifier.size(48.dp))
+        }
     }
 }
 
@@ -332,7 +357,7 @@ private fun DetailBody(
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = stringResource(R.string.detalle_eliminar),
+                text = stringResource(if (heladera.propia) R.string.detalle_eliminar else R.string.detalle_dejar_de_ver),
                 color = ColdSenseTheme.colors.danger,
                 fontWeight = FontWeight.SemiBold
             )

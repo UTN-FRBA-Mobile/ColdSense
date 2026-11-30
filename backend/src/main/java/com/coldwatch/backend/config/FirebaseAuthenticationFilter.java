@@ -1,6 +1,7 @@
 package com.coldwatch.backend.config;
 
 import com.coldwatch.backend.model.Usuario;
+import com.coldwatch.backend.service.UsuarioService;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.FirebaseToken;
@@ -33,13 +34,20 @@ public class FirebaseAuthenticationFilter extends OncePerRequestFilter {
 
     private static final String BEARER_PREFIX = "Bearer ";
 
+    // Qué usuario mock es el que llama sin token (ver Usuario.DEMO_2)
+    private static final String HEADER_USUARIO_DEMO = "X-Usuario-Demo";
+
     private static final Logger log = LoggerFactory.getLogger(FirebaseAuthenticationFilter.class);
 
     // null en modo demo (no hay credenciales de Firebase Admin para verificar tokens)
     private final FirebaseAuth firebaseAuth;
 
-    public FirebaseAuthenticationFilter(ObjectProvider<FirebaseAuth> firebaseAuth) {
+    // Recuerda a cada usuario que llama, para poder invitarlo por email
+    private final UsuarioService usuarioService;
+
+    public FirebaseAuthenticationFilter(ObjectProvider<FirebaseAuth> firebaseAuth, UsuarioService usuarioService) {
         this.firebaseAuth = firebaseAuth.getIfAvailable();
+        this.usuarioService = usuarioService;
         if (this.firebaseAuth == null) {
             log.warn("MODO DEMO: no hay credenciales de Firebase Admin (GOOGLE_APPLICATION_CREDENTIALS). "
                     + "Solo se aceptan llamadas desde esta PC (el emulador cuenta como esta PC) y no se mandan push.");
@@ -58,7 +66,7 @@ public class FirebaseAuthenticationFilter extends OncePerRequestFilter {
         // Modo demo: sin credenciales no se puede verificar ningún token, así que todo lo que viene
         // de esta PC es el usuario demo (con el usuario mock de la app o con uno real, da igual)
         if (esDeLaMismaPc(request) && (authorization == null || firebaseAuth == null)) {
-            request.setAttribute(USUARIO_ATTRIBUTE, Usuario.DEMO);
+            request.setAttribute(USUARIO_ATTRIBUTE, Usuario.demo(request.getHeader(HEADER_USUARIO_DEMO)));
             filterChain.doFilter(request, response);
             return;
         }
@@ -82,7 +90,9 @@ public class FirebaseAuthenticationFilter extends OncePerRequestFilter {
 
         try {
             FirebaseToken decodedToken = firebaseAuth.verifyIdToken(idToken);
-            request.setAttribute(USUARIO_ATTRIBUTE, new Usuario(decodedToken.getUid(), decodedToken.getEmail()));
+            Usuario usuario = new Usuario(decodedToken.getUid(), decodedToken.getEmail());
+            usuarioService.registrar(usuario);
+            request.setAttribute(USUARIO_ATTRIBUTE, usuario);
             filterChain.doFilter(request, response);
         } catch (FirebaseAuthException exception) {
             writeUnauthorized(response);

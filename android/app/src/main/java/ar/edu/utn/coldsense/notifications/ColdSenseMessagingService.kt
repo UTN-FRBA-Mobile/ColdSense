@@ -38,8 +38,10 @@ class ColdSenseMessagingService : FirebaseMessagingService() {
 
     override fun onMessageReceived(message: RemoteMessage) {
         val heladeraId = message.data["heladeraId"]?.toLongOrNull()
+        val notificacionId = message.data["notificacionId"]?.toLongOrNull()
 
-        // La heladera cambió de estado: si hay una pantalla abierta, que se actualice
+        // La heladera cambió de estado o llegó una invitación: si hay una pantalla abierta
+        // (Home, detalle o la campanita), que se actualice
         CambiosHeladeras.avisar(heladeraId)
 
         val notificacion = message.notification ?: return
@@ -48,7 +50,9 @@ class ColdSenseMessagingService : FirebaseMessagingService() {
             context = this,
             titulo = notificacion.title.orEmpty(),
             texto = notificacion.body.orEmpty(),
-            heladeraId = heladeraId
+            // Las alertas de una heladera se reemplazan entre sí; las invitaciones van aparte
+            // (sumo un millón para que no choquen con los ids de las heladeras)
+            idNotificacion = if (message.data["tipo"] == "ALERTA") heladeraId else notificacionId?.plus(1_000_000)
         )
     }
 

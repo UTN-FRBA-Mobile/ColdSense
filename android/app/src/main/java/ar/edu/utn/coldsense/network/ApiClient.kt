@@ -1,6 +1,7 @@
 package ar.edu.utn.coldsense.network
 
 import ar.edu.utn.coldsense.BuildConfig
+import ar.edu.utn.coldsense.data.auth.SesionDemo
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.serialization.json.Json
@@ -27,7 +28,13 @@ object ApiClient {
     // El token de Firebase se adjunta en cada llamada autenticada al backend.
     private val firebaseAuthInterceptor = okhttp3.Interceptor { chain ->
         val user = FirebaseAuth.getInstance().currentUser
-        val request = if (user == null) {
+        val usuarioDemo = SesionDemo.uid
+        val request = if (user == null && usuarioDemo != null) {
+            // Usuario mock (solo debug): el backend lo acepta sin token desde la misma PC
+            chain.request().newBuilder()
+                .header("X-Usuario-Demo", usuarioDemo)
+                .build()
+        } else if (user == null) {
             chain.request()
         } else {
             val token = try {

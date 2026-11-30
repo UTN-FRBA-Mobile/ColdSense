@@ -35,10 +35,10 @@ fun crearCanalAlertas(context: Context) {
  * Muestra una alerta que mandó el backend. Se usa con la app abierta: con la app
  * cerrada o en segundo plano, Android la muestra solo con el mismo título y texto.
  *
- * @param heladeraId Si vuelve a avisar por la misma heladera, reemplaza la notificación anterior.
+ * @param idNotificacion Si se repite (ej: otra alerta de la misma heladera), reemplaza la notificación anterior.
  */
 @SuppressLint("MissingPermission") // El permiso se revisa al principio
-fun mostrarAlerta(context: Context, titulo: String, texto: String, heladeraId: Long?) {
+fun mostrarAlerta(context: Context, titulo: String, texto: String, idNotificacion: Long?) {
 
     // Android 13+: sin el permiso no se pueden mostrar notificaciones
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -67,5 +67,5 @@ fun mostrarAlerta(context: Context, titulo: String, texto: String, heladeraId: L
         .setAutoCancel(true)
         .build()
 
-    NotificationManagerCompat.from(context).notify(heladeraId?.toInt() ?: 0, notificacion)
+    NotificationManagerCompat.from(context).notify(idNotificacion?.toInt() ?: 0, notificacion)
 }

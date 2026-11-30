@@ -5,6 +5,7 @@ import com.coldwatch.backend.dto.ParametrosRequest;
 import com.coldwatch.backend.model.DispositivoEncontrado;
 import com.coldwatch.backend.model.Heladera;
 import com.coldwatch.backend.model.Usuario;
+import com.coldwatch.backend.repository.AccesoRepository;
 import com.coldwatch.backend.repository.HeladeraRepository;
 import com.coldwatch.backend.repository.LecturaRepository;
 import com.google.firebase.messaging.FirebaseMessaging;
@@ -31,7 +32,7 @@ class HeladeraServiceTest {
         NotificacionService notificacionService = new NotificacionService(
                 new StaticListableBeanFactory().getBeanProvider(FirebaseMessaging.class));
         dispositivoService = new DispositivoService();
-        service = new HeladeraService(new HeladeraRepository(), new LecturaRepository(),
+        service = new HeladeraService(new HeladeraRepository(), new LecturaRepository(), new AccesoRepository(),
                 dispositivoService, notificacionService);
     }
 

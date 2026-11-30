@@ -4,15 +4,37 @@ import android.content.Context
 import androidx.core.content.edit
 import ar.edu.utn.coldsense.BuildConfig
 
-/** Usuario mock para probar la app sin cuenta de Firebase. Solo existe en los builds debug. */
+/** Usuarios mock para probar la app sin cuenta de Firebase. Solo existen en los builds debug. */
 const val DEMO_EMAIL = "demo@coldsense.com"
 const val DEMO_PASSWORD = "demo1234"
 
-fun esUsuarioDemo(credentials: AuthCredentials): Boolean =
-    credentials.email.equals(DEMO_EMAIL, ignoreCase = true) && credentials.password == DEMO_PASSWORD
+/** Segundo usuario mock, para probar las invitaciones con un solo celular. Misma contraseña. */
+const val DEMO_2_EMAIL = "demo2@coldsense.com"
+
+// email -> uid en el backend (Usuario.DEMO y Usuario.DEMO_2)
+private val USUARIOS_DEMO = mapOf(
+    DEMO_EMAIL to "demo",
+    DEMO_2_EMAIL to "demo2"
+)
+
+/** El uid del usuario mock con esas credenciales, o null si no es ninguno. */
+fun usuarioDemo(credentials: AuthCredentials): String? =
+    USUARIOS_DEMO[credentials.email.lowercase()]
+        ?.takeIf { credentials.password == DEMO_PASSWORD }
+
+fun esUsuarioDemo(credentials: AuthCredentials): Boolean = usuarioDemo(credentials) != null
 
 /**
- * Servicio de login de la app. En debug se puede entrar con el usuario mock;
+ * Qué usuario mock tiene la sesión abierta (null si ninguno). ApiClient lo manda en el header
+ * X-Usuario-Demo, así el backend sabe si es el demo o el demo2.
+ */
+object SesionDemo {
+    @Volatile
+    var uid: String? = null
+}
+
+/**
+ * Servicio de login de la app. En debug se puede entrar con los usuarios mock;
  * en release es directamente el de Firebase.
  */
 fun crearAuthService(context: Context): AuthService {
@@ -21,9 +43,9 @@ fun crearAuthService(context: Context): AuthService {
 }
 
 /**
- * Deja entrar con el usuario mock sin pasar por Firebase; cualquier otro usuario
+ * Deja entrar con los usuarios mock sin pasar por Firebase; cualquier otro usuario
  * va a Firebase como siempre. Sin usuario de Firebase la app llama al backend sin
- * token, y el backend lo acepta solo desde la misma PC (el emulador).
+ * token, y el backend lo acepta solo desde la misma PC (el emulador o el celular por adb reverse).
  */
 class DemoAuthService(
     context: Context,
@@ -33,16 +55,30 @@ class DemoAuthService(
     private val prefs = context.applicationContext
         .getSharedPreferences("usuario_demo", Context.MODE_PRIVATE)
 
-    private var demoActivo: Boolean
-        get() = prefs.getBoolean(CLAVE_ACTIVO, false)
-        set(value) = prefs.edit { putBoolean(CLAVE_ACTIVO, value) }
+    // uid del usuario mock con la sesión abierta. Las versiones anteriores guardaban solo
+    // "activo" (siempre era el demo)
+    private var uidActivo: String?
+        get() = prefs.getString(CLAVE_UID, null)
+            ?: if (prefs.getBoolean(CLAVE_ACTIVO, false)) "demo" else null
+        set(value) {
+            prefs.edit {
+                putString(CLAVE_UID, value)
+                remove(CLAVE_ACTIVO)
+            }
+            SesionDemo.uid = value
+        }
+
+    init {
+        SesionDemo.uid = uidActivo
+    }
 
     override val isSignedIn: Boolean
-        get() = demoActivo || firebase.isSignedIn
+        get() = uidActivo != null || firebase.isSignedIn
 
     override suspend fun login(credentials: AuthCredentials): AuthResult {
-        if (esUsuarioDemo(credentials)) {
-            demoActivo = true
+        val uid = usuarioDemo(credentials)
+        if (uid != null) {
+            uidActivo = uid
             return AuthResult.Success
         }
         return firebase.login(credentials)
@@ -55,11 +91,12 @@ class DemoAuthService(
         firebase.signInWithGoogle(idToken)
 
     override suspend fun signOut() {
-        demoActivo = false
+        uidActivo = null
         firebase.signOut()
     }
 
     private companion object {
+        const val CLAVE_UID = "uid"
         const val CLAVE_ACTIVO = "activo"
     }
 }

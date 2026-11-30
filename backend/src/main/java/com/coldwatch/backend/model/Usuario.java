@@ -1,5 +1,7 @@
 package com.coldwatch.backend.model;
 
+import java.util.List;
+
 /**
  * Usuario que hace la llamada. Lo arma FirebaseAuthenticationFilter a partir del token de Firebase.
  *
@@ -16,6 +18,22 @@ public record Usuario(
      * en modo demo, cualquiera que llame desde esta PC. Es el dueño de las heladeras de ejemplo.
      */
     public static final Usuario DEMO = new Usuario("demo", "demo@coldsense.com");
+
+    /**
+     * Segundo usuario mock, para probar las invitaciones con un solo celular y sin Firebase.
+     * La app lo pide con el header X-Usuario-Demo (solo se acepta desde esta PC).
+     */
+    public static final Usuario DEMO_2 = new Usuario("demo2", "demo2@coldsense.com");
+
+    public static final List<Usuario> DEMOS = List.of(DEMO, DEMO_2);
+
+    /** El usuario mock con ese uid; si no hay ninguno, el demo. */
+    public static Usuario demo(String uid) {
+        return DEMOS.stream()
+                .filter(usuario -> usuario.uid().equals(uid))
+                .findFirst()
+                .orElse(DEMO);
+    }
 
     public String nombreVisible() {
         return email != null ? email : uid;

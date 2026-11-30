@@ -193,4 +193,32 @@
         <item quantity="other">%d lecturas fuera de rango.</item>
     </plurals>
     <string name="lecturas_fuera_de_rango_icono">Fuera de rango</string>
+
+    <!-- Compartir heladera -->
+    <string name="compartir_titulo">Compartir heladera</string>
+    <string name="compartir_descripcion">Ingresá el email de la persona que querés invitar a ver \"%1$s\". Le va a llegar una notificación para aceptar la invitación.</string>
+    <string name="compartir_email">Email</string>
+    <string name="compartir_enviar">Enviar invitación</string>
+    <string name="compartir_enviada">Listo, le enviamos la invitación a %1$s.</string>
+    <string name="compartir_error_no_existe">El usuario con ese mail no existe</string>
+    <string name="compartir_error_vos_mismo">No te podés invitar a vos mismo</string>
+    <string name="compartir_error_ya_tiene">Esa persona ya ve esta heladera o tiene una invitación pendiente</string>
+    <string name="compartir_error_email_invalido">Ingresá un email válido</string>
+    <string name="compartir_error_generico">No se pudo enviar la invitación. Revisá tu conexión e intentá de nuevo.</string>
+    <string name="detalle_compartir">Compartir</string>
+    <string name="detalle_dejar_de_ver">Dejar de ver esta heladera</string>
+    <string name="dejar_de_ver_titulo">¿Dejar de ver esta heladera?</string>
+    <string name="dejar_de_ver_mensaje">Te la compartió otra persona. Vas a dejar de verla y de recibir sus alertas.</string>
+    <string name="dejar_de_ver_confirmar">Dejar de ver</string>
+
+    <!-- Bandeja de notificaciones (campanita) -->
+    <string name="notificaciones_titulo">Notificaciones</string>
+    <string name="notificaciones_vacio">No tenés ninguna notificación</string>
+    <string name="notificaciones_error">No se pudieron cargar las notificaciones. Revisá tu conexión e intentá de nuevo.</string>
+    <string name="notificaciones_aceptar">Aceptar</string>
+    <string name="notificaciones_rechazar">Rechazar</string>
+    <string name="notificaciones_aceptada">Aceptaste la invitación</string>
+    <string name="notificaciones_rechazada">Rechazaste la invitación</string>
+    <string name="notificaciones_error_responder">No se pudo responder la invitación. Intentá de nuevo.</string>
+    <string name="notificaciones_sin_leer">Sin leer</string>
 </resources>

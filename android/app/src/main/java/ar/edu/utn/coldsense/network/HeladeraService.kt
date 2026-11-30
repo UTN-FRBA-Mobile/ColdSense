@@ -2,6 +2,7 @@ package ar.edu.utn.coldsense.network
 
 import ar.edu.utn.coldsense.model.Heladera
 import ar.edu.utn.coldsense.model.HeladeraRequest
+import ar.edu.utn.coldsense.model.InvitacionRequest
 import ar.edu.utn.coldsense.model.Lectura
 import ar.edu.utn.coldsense.model.ParametrosRequest
 import retrofit2.http.Body
@@ -33,6 +34,14 @@ interface HeladeraService {
     @PUT("heladeras/{id}/parametros")
     suspend fun actualizarParametros(@Path("id") id: Long, @Body request: ParametrosRequest): Heladera
 
+    /** El dueño la elimina; si es compartida, el usuario deja de verla. */
     @DELETE("heladeras/{id}")
     suspend fun eliminarHeladera(@Path("id") id: Long)
+
+    /**
+     * Invita a otro usuario a ver la heladera. Errores (HttpException):
+     * 422 no existe ese usuario, 400 es uno mismo, 409 ya la ve o ya tiene una invitación pendiente.
+     */
+    @POST("heladeras/{id}/invitaciones")
+    suspend fun invitar(@Path("id") id: Long, @Body request: InvitacionRequest)
 }

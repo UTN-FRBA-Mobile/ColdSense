@@ -5,16 +5,20 @@ import com.coldwatch.backend.dto.ParametrosRequest;
 import com.coldwatch.backend.model.Heladera;
 import com.coldwatch.backend.model.Lectura;
 import com.coldwatch.backend.model.Usuario;
+import com.coldwatch.backend.repository.AccesoRepository;
 import com.coldwatch.backend.repository.HeladeraRepository;
 import com.coldwatch.backend.repository.LecturaRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Cada usuario ve y modifica solo sus heladeras: la de otro usuario responde 404, como si no existiera.
+ * Cada usuario ve y modifica solo sus heladeras y las que le compartieron (aceptó la invitación):
+ * la de otro usuario responde 404, como si no existiera. Compartir y eliminar es solo del dueño;
+ * si un invitado la "elimina", deja de verla.
  * El simulador de sensores usa listarTodas y registrarLecturaDelSensor, que no miran el dueño.
  */
 @Service
@@ -27,19 +31,25 @@ public class HeladeraService {
 
     private final HeladeraRepository heladeraRepository;
     private final LecturaRepository lecturaRepository;
+    private final AccesoRepository accesoRepository;
     private final DispositivoService dispositivoService;
     private final NotificacionService notificacionService;
 
     public HeladeraService(HeladeraRepository heladeraRepository, LecturaRepository lecturaRepository,
+                           AccesoRepository accesoRepository,
                            DispositivoService dispositivoService, NotificacionService notificacionService) {
         this.heladeraRepository = heladeraRepository;
         this.lecturaRepository = lecturaRepository;
+        this.accesoRepository = accesoRepository;
         this.dispositivoService = dispositivoService;
         this.notificacionService = notificacionService;
     }
 
+    /** Las del usuario y las que le compartieron. */
     public List<Heladera> listar(Usuario usuario) {
-        return heladeraRepository.findAllByUsuario(usuario);
+        return heladeraRepository.findAll().stream()
+                .filter(heladera -> puedeVer(heladera, usuario))
+                .toList();
     }
 
     /** Las de todos los usuarios (para el simulador). */
@@ -47,10 +57,30 @@ public class HeladeraService {
         return heladeraRepository.findAll();
     }
 
+    /** Una heladera del usuario o compartida con él. */
     public Heladera obtener(Long id, Usuario usuario) {
+        return heladeraRepository.findById(id)
+                .filter(heladera -> puedeVer(heladera, usuario))
+                .orElseThrow(() -> noEncontrada(id));
+    }
+
+    /** Solo si el usuario es el dueño (para compartirla). Una compartida también responde 404. */
+    public Heladera obtenerPropia(Long id, Usuario usuario) {
         return heladeraRepository.findById(id)
                 .filter(heladera -> heladera.esDe(usuario))
                 .orElseThrow(() -> noEncontrada(id));
+    }
+
+    /** El dueño y los invitados: a todos les llegan las alertas. */
+    public List<String> usuariosDe(Heladera heladera) {
+        List<String> uids = new ArrayList<>();
+        uids.add(heladera.usuario().uid());
+        uids.addAll(accesoRepository.invitadosDe(heladera.id()));
+        return uids;
+    }
+
+    private boolean puedeVer(Heladera heladera, Usuario usuario) {
+        return heladera.esDe(usuario) || accesoRepository.tieneAcceso(heladera.id(), usuario.uid());
     }
 
     public List<Lectura> ultimasLecturas(Long id, int limite, Usuario usuario) {
@@ -153,16 +183,22 @@ public class HeladeraService {
         }
 
         // Push si entró en alerta o perdió conexión
-        notificacionService.notificarCambioDeEstado(actual.estado(), nueva);
+        notificacionService.notificarCambioDeEstado(actual.estado(), nueva, usuariosDe(nueva));
         return nueva;
     }
 
+    /** El dueño la elimina con todo su historial; un invitado solo deja de verla. */
     public void eliminar(Long id, Usuario usuario) {
-        obtener(id, usuario); // tira 404 si no existe o es de otro usuario
+        Heladera heladera = obtener(id, usuario); // tira 404 si no existe o no la puede ver
+        if (!heladera.esDe(usuario)) {
+            accesoRepository.quitar(id, usuario.uid());
+            return;
+        }
         if (!heladeraRepository.deleteById(id)) {
             throw noEncontrada(id);
         }
         lecturaRepository.eliminarTodas(id);
+        accesoRepository.eliminarHeladera(id);
     }
 
     private ResponseStatusException noEncontrada(Long id) {

@@ -3,6 +3,7 @@ package com.coldwatch.backend.service;
 import com.coldwatch.backend.dto.EstadoNotificaciones;
 import com.coldwatch.backend.model.EstadoHeladera;
 import com.coldwatch.backend.model.Heladera;
+import com.coldwatch.backend.model.Notificacion;
 import com.coldwatch.backend.model.Usuario;
 import com.google.firebase.messaging.AndroidConfig;
 import com.google.firebase.messaging.AndroidNotification;
@@ -18,15 +19,22 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Manda push notifications con Firebase Cloud Messaging cuando una heladera
- * entra en alerta o pierde conexión. El texto se arma acá, así la app solo lo muestra.
- * Cada alerta les llega solo a los celulares del dueño de la heladera.
+ * Notificaciones de cada usuario: las guarda en su bandeja (la campanita de la app) y además
+ * las manda como push con Firebase Cloud Messaging a sus celulares. El texto se arma acá,
+ * así la app solo lo muestra.
+ *
+ * Avisa cuando una heladera entra en alerta o pierde conexión (al dueño y a los invitados)
+ * y cuando alguien invita a un usuario a ver su heladera.
  */
 @Service
 public class NotificacionService {
@@ -39,6 +47,10 @@ public class NotificacionService {
     // ID de instalación de Firebase (fid) de cada celular registrado -> uid del usuario
     // que tiene la sesión abierta en ese celular
     private final Map<String, String> uidPorFid = new ConcurrentHashMap<>();
+
+    // Bandeja de cada usuario (en memoria, como el resto)
+    private final List<Notificacion> bandeja = new ArrayList<>();
+    private final AtomicLong idGenerator = new AtomicLong(0);
 
     // null en modo demo (sin credenciales de Firebase Admin)
     private final FirebaseMessaging firebaseMessaging;
@@ -74,42 +86,83 @@ public class NotificacionService {
     /**
      * Avisa solo cuando la heladera pasa a un estado que requiere atención,
      * no en cada lectura (si ya estaba en alerta no vuelve a avisar).
+     *
+     * @param uids el dueño y los invitados de la heladera
      */
-    public void notificarCambioDeEstado(EstadoHeladera anterior, Heladera heladera) {
+    public void notificarCambioDeEstado(EstadoHeladera anterior, Heladera heladera, List<String> uids) {
         EstadoHeladera nuevo = heladera.estado();
         if (nuevo == anterior) {
             return;
         }
 
+        String titulo;
+        String texto;
         switch (nuevo) {
-            case ALERTA -> enviar(
-                    heladera.nombre() + " en alerta",
-                    "Marca " + formatear(heladera.temperaturaActual()) + " °C y el rango configurado es de "
-                            + formatear(heladera.temperaturaMinima()) + " a "
-                            + formatear(heladera.temperaturaMaxima()) + " °C.",
-                    heladera
-            );
-            case SIN_CONEXION -> enviar(
-                    heladera.nombre() + " sin conexión",
-                    "El sensor dejó de enviar lecturas.",
-                    heladera
-            );
-            case NORMAL -> {
-                // Volver a la normalidad no requiere atención
+            case ALERTA -> {
+                titulo = heladera.nombre() + " en alerta";
+                texto = "Marca " + formatear(heladera.temperaturaActual()) + " °C y el rango configurado es de "
+                        + formatear(heladera.temperaturaMinima()) + " a "
+                        + formatear(heladera.temperaturaMaxima()) + " °C.";
             }
+            case SIN_CONEXION -> {
+                titulo = heladera.nombre() + " sin conexión";
+                texto = "El sensor dejó de enviar lecturas.";
+            }
+            default -> {
+                // Volver a la normalidad no requiere atención
+                return;
+            }
+        }
+
+        for (String uid : uids) {
+            avisar(uid, Notificacion.Tipo.ALERTA, titulo, texto, heladera.id(), null);
         }
     }
 
-    private void enviar(String titulo, String texto, Heladera heladera) {
+    /** Guarda la notificación en la bandeja del usuario y se la manda como push a sus celulares. */
+    public Notificacion avisar(String uid, Notificacion.Tipo tipo, String titulo, String texto,
+                               Long heladeraId, Long invitacionId) {
+        Notificacion notificacion = new Notificacion(idGenerator.incrementAndGet(), uid, tipo, titulo, texto,
+                System.currentTimeMillis(), false, heladeraId, invitacionId);
+        synchronized (bandeja) {
+            bandeja.add(notificacion);
+        }
+        enviar(notificacion);
+        return notificacion;
+    }
+
+    /** Las notificaciones del usuario, la más nueva primero. */
+    public List<Notificacion> bandeja(Usuario usuario) {
+        synchronized (bandeja) {
+            return bandeja.stream()
+                    .filter(notificacion -> notificacion.uid().equals(usuario.uid()))
+                    .sorted(Comparator.comparing(Notificacion::id).reversed())
+                    .toList();
+        }
+    }
+
+    /** El usuario abrió la campanita: ya no le queda nada sin leer. */
+    public void marcarLeidas(Usuario usuario) {
+        synchronized (bandeja) {
+            bandeja.replaceAll(notificacion -> notificacion.uid().equals(usuario.uid())
+                    ? notificacion.marcadaLeida()
+                    : notificacion);
+        }
+    }
+
+    private void enviar(Notificacion notificacion) {
+        String titulo = notificacion.titulo();
+        String texto = notificacion.texto();
+
         if (firebaseMessaging == null) {
-            log.info("Alerta sin enviar (modo demo, sin Firebase): {} - {}", titulo, texto);
+            log.info("Push sin enviar (modo demo, sin Firebase): {} - {}", titulo, texto);
             return;
         }
 
-        List<String> destinatarios = fidsDe(heladera.usuario());
+        List<String> destinatarios = fidsDe(notificacion.uid());
         if (destinatarios.isEmpty()) {
-            log.info("Alerta sin enviar (ningún celular registrado de {}): {} - {}",
-                    heladera.usuario().nombreVisible(), titulo, texto);
+            log.info("Push sin enviar (ningún celular registrado de {}): {} - {}",
+                    notificacion.uid(), titulo, texto);
             return;
         }
 
@@ -126,7 +179,7 @@ public class NotificacionService {
                                         .setChannelId(CANAL_ALERTAS)
                                         .build())
                                 .build())
-                        .putData("heladeraId", heladera.id().toString())
+                        .putAllData(datos(notificacion))
                         .build())
                 .toList();
 
@@ -152,9 +205,24 @@ public class NotificacionService {
         }
     }
 
+    /** Lo que la app usa para saber qué actualizar al recibir la push. */
+    private static Map<String, String> datos(Notificacion notificacion) {
+        Map<String, String> datos = new HashMap<>();
+        datos.put("tipo", notificacion.tipo().name());
+        datos.put("notificacionId", notificacion.id().toString());
+        if (notificacion.heladeraId() != null) {
+            datos.put("heladeraId", notificacion.heladeraId().toString());
+        }
+        return datos;
+    }
+
     private List<String> fidsDe(Usuario usuario) {
+        return fidsDe(usuario.uid());
+    }
+
+    private List<String> fidsDe(String uid) {
         return uidPorFid.entrySet().stream()
-                .filter(registro -> registro.getValue().equals(usuario.uid()))
+                .filter(registro -> registro.getValue().equals(uid))
                 .map(Map.Entry::getKey)
                 .toList();
     }

@@ -185,4 +185,32 @@
         <item quantity="other">%d readings out of range.</item>
     </plurals>
     <string name="lecturas_fuera_de_rango_icono">Out of range</string>
+
+    <!-- Compartir heladera -->
+    <string name="compartir_titulo">Share fridge</string>
+    <string name="compartir_descripcion">Enter the email of the person you want to invite to see \"%1$s\". They\'ll get a notification to accept the invitation.</string>
+    <string name="compartir_email">Email</string>
+    <string name="compartir_enviar">Send invitation</string>
+    <string name="compartir_enviada">Done, we sent the invitation to %1$s.</string>
+    <string name="compartir_error_no_existe">There\'s no user with that email</string>
+    <string name="compartir_error_vos_mismo">You can\'t invite yourself</string>
+    <string name="compartir_error_ya_tiene">That person already sees this fridge or has a pending invitation</string>
+    <string name="compartir_error_email_invalido">Enter a valid email</string>
+    <string name="compartir_error_generico">Couldn\'t send the invitation. Check your connection and try again.</string>
+    <string name="detalle_compartir">Share</string>
+    <string name="detalle_dejar_de_ver">Stop seeing this fridge</string>
+    <string name="dejar_de_ver_titulo">Stop seeing this fridge?</string>
+    <string name="dejar_de_ver_mensaje">Someone else shared it with you. You\'ll stop seeing it and getting its alerts.</string>
+    <string name="dejar_de_ver_confirmar">Stop seeing</string>
+
+    <!-- Bandeja de notificaciones (campanita) -->
+    <string name="notificaciones_titulo">Notifications</string>
+    <string name="notificaciones_vacio">You don\'t have any notifications</string>
+    <string name="notificaciones_error">Couldn\'t load the notifications. Check your connection and try again.</string>
+    <string name="notificaciones_aceptar">Accept</string>
+    <string name="notificaciones_rechazar">Decline</string>
+    <string name="notificaciones_aceptada">You accepted the invitation</string>
+    <string name="notificaciones_rechazada">You declined the invitation</string>
+    <string name="notificaciones_error_responder">Couldn\'t answer the invitation. Try again.</string>
+    <string name="notificaciones_sin_leer">Unread</string>
 </resources>

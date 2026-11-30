@@ -1,6 +1,7 @@
 package com.coldwatch.backend.controller;
 
 import com.coldwatch.backend.dto.HeladeraRequest;
+import com.coldwatch.backend.dto.HeladeraVista;
 import com.coldwatch.backend.dto.ParametrosRequest;
 import com.coldwatch.backend.dto.TemperaturaRequest;
 import com.coldwatch.backend.model.Heladera;
@@ -26,7 +27,8 @@ import java.util.List;
 import static com.coldwatch.backend.config.FirebaseAuthenticationFilter.USUARIO_ATTRIBUTE;
 
 /**
- * Cada usuario ve solo sus heladeras: la de otro usuario responde 404.
+ * Cada usuario ve sus heladeras y las que le compartieron: la de otro usuario responde 404.
+ * Cada heladera viaja con "propia" (false si es compartida).
  *
  * Endpoints:
  *   GET    /heladeras                          -> lista las del usuario
@@ -50,13 +52,15 @@ public class HeladeraController {
     }
 
     @GetMapping
-    public List<Heladera> listar(@RequestAttribute(USUARIO_ATTRIBUTE) Usuario usuario) {
-        return service.listar(usuario);
+    public List<HeladeraVista> listar(@RequestAttribute(USUARIO_ATTRIBUTE) Usuario usuario) {
+        return service.listar(usuario).stream()
+                .map(heladera -> vista(heladera, usuario))
+                .toList();
     }
 
     @GetMapping("/{id}")
-    public Heladera obtener(@PathVariable Long id, @RequestAttribute(USUARIO_ATTRIBUTE) Usuario usuario) {
-        return service.obtener(id, usuario);
+    public HeladeraVista obtener(@PathVariable Long id, @RequestAttribute(USUARIO_ATTRIBUTE) Usuario usuario) {
+        return vista(service.obtener(id, usuario), usuario);
     }
 
     @GetMapping("/{id}/lecturas")
@@ -72,31 +76,35 @@ public class HeladeraController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Heladera crear(@Valid @RequestBody HeladeraRequest request, @RequestAttribute(USUARIO_ATTRIBUTE) Usuario usuario) {
-        return service.crear(request, usuario);
+    public HeladeraVista crear(@Valid @RequestBody HeladeraRequest request, @RequestAttribute(USUARIO_ATTRIBUTE) Usuario usuario) {
+        return vista(service.crear(request, usuario), usuario);
     }
 
     @PutMapping("/{id}")
-    public Heladera actualizar(@PathVariable Long id, @Valid @RequestBody HeladeraRequest request,
-                               @RequestAttribute(USUARIO_ATTRIBUTE) Usuario usuario) {
-        return service.actualizar(id, request, usuario);
+    public HeladeraVista actualizar(@PathVariable Long id, @Valid @RequestBody HeladeraRequest request,
+                                    @RequestAttribute(USUARIO_ATTRIBUTE) Usuario usuario) {
+        return vista(service.actualizar(id, request, usuario), usuario);
     }
 
     @PutMapping("/{id}/parametros")
-    public Heladera actualizarParametros(@PathVariable Long id, @Valid @RequestBody ParametrosRequest request,
-                                         @RequestAttribute(USUARIO_ATTRIBUTE) Usuario usuario) {
-        return service.actualizarParametros(id, request, usuario);
+    public HeladeraVista actualizarParametros(@PathVariable Long id, @Valid @RequestBody ParametrosRequest request,
+                                              @RequestAttribute(USUARIO_ATTRIBUTE) Usuario usuario) {
+        return vista(service.actualizarParametros(id, request, usuario), usuario);
     }
 
     @PutMapping("/{id}/temperatura")
-    public Heladera registrarLectura(@PathVariable Long id, @RequestBody TemperaturaRequest request,
-                                     @RequestAttribute(USUARIO_ATTRIBUTE) Usuario usuario) {
-        return service.registrarLectura(id, request.temperatura(), usuario);
+    public HeladeraVista registrarLectura(@PathVariable Long id, @RequestBody TemperaturaRequest request,
+                                          @RequestAttribute(USUARIO_ATTRIBUTE) Usuario usuario) {
+        return vista(service.registrarLectura(id, request.temperatura(), usuario), usuario);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void eliminar(@PathVariable Long id, @RequestAttribute(USUARIO_ATTRIBUTE) Usuario usuario) {
         service.eliminar(id, usuario);
+    }
+
+    private static HeladeraVista vista(Heladera heladera, Usuario usuario) {
+        return new HeladeraVista(heladera, heladera.esDe(usuario));
     }
 }

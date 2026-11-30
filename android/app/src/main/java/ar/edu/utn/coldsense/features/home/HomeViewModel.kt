@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import ar.edu.utn.coldsense.model.Heladera
 import ar.edu.utn.coldsense.network.ApiClient
 import ar.edu.utn.coldsense.network.HeladeraService
+import ar.edu.utn.coldsense.network.NotificacionService
 import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -14,8 +15,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class HomeViewModel(
-    private val heladeraService: HeladeraService = ApiClient.heladeraService
+    private val heladeraService: HeladeraService = ApiClient.heladeraService,
+    private val notificacionService: NotificacionService = ApiClient.notificacionService
 ): ViewModel() {
+
+    // Si hay notificaciones sin leer (puntito en la campanita)
+    private val _hayNoLeidas = MutableStateFlow(false)
+    val hayNoLeidas = _hayNoLeidas.asStateFlow()
 
     // Lista de heladeras
     private val _heladeras = MutableStateFlow<List<Heladera>>(emptyList())
@@ -59,6 +65,17 @@ class HomeViewModel(
             } finally {
                 _isLoading.value = false
                 cargando = false
+            }
+        }
+    }
+
+    /** Se llama junto con loadHeladeras. Si falla no muestra error: es solo el puntito. */
+    fun loadNotificaciones() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                _hayNoLeidas.value = notificacionService.getNotificaciones().any { !it.leida }
+            } catch (e: Exception) {
+                Log.e("HomeViewModel", "Error al cargar las notificaciones: ${e.message}")
             }
         }
     }

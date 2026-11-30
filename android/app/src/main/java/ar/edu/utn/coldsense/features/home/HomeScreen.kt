@@ -41,6 +41,11 @@ import androidx.compose.ui.unit.sp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import ar.edu.utn.coldsense.features.device.detail.DetailScreen
+import ar.edu.utn.coldsense.features.notificaciones.NotificacionesScreen
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.IconButton
 import ar.edu.utn.coldsense.model.Heladera
 import ar.edu.utn.coldsense.model.HeladeraStatus
 import ar.edu.utn.coldsense.model.calcularEstado
@@ -74,7 +79,8 @@ class HomeScreen : Screen {
 
         HomeContent(
             viewModel = viewModel,
-            onHeladeraClick = { id -> navigator?.push(DetailScreen(id)) }
+            onHeladeraClick = { id -> navigator?.push(DetailScreen(id)) },
+            onNotificaciones = { navigator?.push(NotificacionesScreen()) }
         )
     }
 }
@@ -87,13 +93,15 @@ class HomeScreen : Screen {
 @Composable
 fun HomeContent(
     viewModel: HomeViewModel,
-    onHeladeraClick: (Long) -> Unit
+    onHeladeraClick: (Long) -> Unit,
+    onNotificaciones: () -> Unit
 ) {
 
     // Estados
     val isLoading by viewModel.isLoading.collectAsState(false)
     val isError   by viewModel.isError.collectAsState(false)
     val heladeras by viewModel.heladeras.collectAsState()
+    val hayNoLeidas by viewModel.hayNoLeidas.collectAsState()
 
     // Registro el celular para recibir las alertas
     LaunchedEffect(Unit) {
@@ -103,11 +111,15 @@ fun HomeContent(
     // Carga de datos: al entrar y cada 3 segundos mientras se ve (también al volver a la app)
     RefrescoPeriodico {
         viewModel.loadHeladeras()
+        viewModel.loadNotificaciones()
     }
 
     // Si llega una alerta con la app abierta, actualizo la lista
     LaunchedEffect(Unit) {
-        CambiosHeladeras.cambios.collect { viewModel.loadHeladeras() }
+        CambiosHeladeras.cambios.collect {
+            viewModel.loadHeladeras()
+            viewModel.loadNotificaciones()
+        }
     }
 
     Box(
@@ -119,7 +131,27 @@ fun HomeContent(
         Column(modifier = Modifier.fillMaxSize()) {
 
             // Encabezado
-            CommonHeader(title = stringResource(R.string.home_titulo))
+            CommonHeader(
+                title = stringResource(R.string.home_titulo),
+                actions = {
+                    // Campanita: con puntito si hay notificaciones sin leer
+                    IconButton(onClick = onNotificaciones) {
+                        BadgedBox(
+                            badge = {
+                                if (hayNoLeidas) {
+                                    Badge(containerColor = ColdSenseTheme.colors.danger)
+                                }
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Notifications,
+                                contentDescription = stringResource(R.string.notificaciones_titulo),
+                                tint = MaterialTheme.colorScheme.onBackground
+                            )
+                        }
+                    }
+                }
+            )
 
             if (isLoading) {
                 Box(
