@@ -65,6 +65,7 @@
     <string name="home_titulo">Mis heladeras</string>
     <string name="home_agregar_dispositivo">Agregar dispositivo</string>
     <string name="home_error_cargar">No se pudieron cargar las heladeras. Revisá tu conexión e intentá de nuevo.</string>
+    <string name="home_sin_heladeras">No tenés heladeras activas</string>
 
     <!-- Configuración -->
     <string name="configuracion_apariencia">Apariencia</string>

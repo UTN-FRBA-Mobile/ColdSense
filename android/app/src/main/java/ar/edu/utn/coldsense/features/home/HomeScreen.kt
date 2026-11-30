@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cafe.adriel.voyager.core.screen.Screen
@@ -102,6 +103,8 @@ fun HomeContent(
     val isError   by viewModel.isError.collectAsState(false)
     val heladeras by viewModel.heladeras.collectAsState()
     val hayNoLeidas by viewModel.hayNoLeidas.collectAsState()
+    val reintentando by viewModel.reintentando.collectAsState()
+    val cargadas by viewModel.cargadas.collectAsState()
 
     // Registro el celular para recibir las alertas
     LaunchedEffect(Unit) {
@@ -164,6 +167,30 @@ fun HomeContent(
                 ) {
                     Spinner()
                 }
+            } else if (cargadas && heladeras.isEmpty()) {
+                // El servidor respondió y el usuario no tiene ninguna
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(horizontal = 32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Kitchen,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f),
+                        modifier = Modifier.size(56.dp)
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = stringResource(R.string.home_sin_heladeras),
+                        fontSize = 16.sp,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+                        textAlign = TextAlign.Center
+                    )
+                }
             } else {
                 // Lista de heladeras
                 LazyColumn(
@@ -185,7 +212,8 @@ fun HomeContent(
         if (isError) {
             ErrorMessage(
                 errorText = stringResource(R.string.home_error_cargar),
-                onClick = { viewModel.loadHeladeras() }
+                isLoading = reintentando,
+                onClick = { viewModel.reintentar() }
             )
         }
     }

@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,12 +36,14 @@ import ar.edu.utn.coldsense.R
  *
  * @param errorText Texto que describe el error.
  * @param buttonText Texto que se mostrará en el botón.
+ * @param isLoading Si la acción está en curso: el botón muestra un spinner y no se puede tocar.
  * @param onClick Acción que se ejecutará al presionar el botón.
  */
 @Composable
 fun ErrorMessage(
     errorText: String = stringResource(R.string.error_inesperado),
     buttonText: String = stringResource(R.string.comun_reintentar),
+    isLoading: Boolean = false,
     onClick: () -> Unit
 ) {
     val colors = ColdSenseTheme.colors
@@ -101,7 +104,7 @@ fun ErrorMessage(
 
             // Botón
             Button(
-                onClick = onClick,
+                onClick = { if (!isLoading) onClick() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 4.dp),
@@ -111,10 +114,18 @@ fun ErrorMessage(
                     contentColor = Color.White
                 )
             ) {
-                Text(
-                    text = buttonText,
-                    fontWeight = FontWeight.Bold
-                )
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        color = Color.White,
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Text(
+                        text = buttonText,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
         }
     }
