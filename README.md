@@ -73,6 +73,4 @@ El proyecto tiene dos partes:
 
 Para probar sin cuenta de Firebase, los builds debug aceptan dos usuarios de prueba (contraseña `demo1234`): `demo@coldsense.com` y `demo2@coldsense.com`. El segundo sirve para probar las invitaciones con un solo celular.
 
-Las imágenes de esta página están en [`docs/tienda/`](docs/tienda), con los tamaños que pide Google Play: capturas de 1080 × 1920, gráfico destacado de 1024 × 500 e ícono de 512 × 512.
-
 Licencia [MIT](LICENSE).
