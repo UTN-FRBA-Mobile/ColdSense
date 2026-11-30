@@ -10,15 +10,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,7 +40,7 @@ import androidx.compose.ui.res.stringResource
 import ar.edu.utn.coldsense.R
 
 /**
- * Destinos disponibles en la barra de navegación inferior.
+ * Destinos fijos de la barra de navegación inferior (a los costados).
  *
  * @param label Texto que se muestra debajo del ícono (recurso de strings.xml).
  * @param icon Ícono que representa al destino.
@@ -50,9 +50,18 @@ enum class BottomNavDestination(
     val icon: ImageVector
 ) {
     Home(R.string.nav_inicio, Icons.Default.Home),
-    Stats(R.string.nav_estadisticas, Icons.Default.BarChart),
-    Notifications(R.string.nav_notificaciones, Icons.Default.Notifications)
+    Settings(R.string.nav_configuracion, Icons.Default.Settings)
 }
+
+/**
+ * Botón del medio de la barra: cambia según la pantalla (ej: agregar en el Home,
+ * editar en el detalle de una heladera).
+ */
+data class AccionCentral(
+    @StringRes val label: Int,
+    val icon: ImageVector,
+    val onClick: () -> Unit
+)
 
 /**
  * Componente reutilizable que muestra una barra de navegación
@@ -61,16 +70,19 @@ enum class BottomNavDestination(
  *
  * Los colores se adaptan al tema (claro u oscuro) por defecto.
  *
- * @param selectedDestination Destino actualmente seleccionado.
+ * @param selectedDestination Destino actualmente seleccionado (null si la pantalla no es ninguno).
  * @param onDestinationSelected Acción que se ejecutará al presionar un destino.
+ * @param accionCentral Botón del medio; si es null su lugar queda vacío, así
+ * Inicio y Configuración no se mueven entre pantallas.
  * @param modifier Modificador opcional para personalizar el contenedor.
  * @param contentColor Color base de los íconos y textos.
  * @param glassColor Color base del vidrio translúcido.
  */
 @Composable
 fun NavigationBar(
-    selectedDestination: BottomNavDestination,
+    selectedDestination: BottomNavDestination?,
     onDestinationSelected: (BottomNavDestination) -> Unit,
+    accionCentral: AccionCentral?,
     modifier: Modifier = Modifier,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     glassColor: Color = MaterialTheme.colorScheme.surface
@@ -120,26 +132,50 @@ fun NavigationBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
 
-            // Un ítem por cada destino
-            BottomNavDestination.entries.forEach { destination ->
+            val home = BottomNavDestination.Home
+            NavigationItem(
+                modifier = Modifier.weight(1f),
+                label = home.label,
+                icon = home.icon,
+                selected = selectedDestination == home,
+                contentColor = contentColor,
+                onClick = { onDestinationSelected(home) }
+            )
+
+            // Botón del medio: es una acción, no un destino, así que nunca queda seleccionado
+            if (accionCentral != null) {
                 NavigationItem(
                     modifier = Modifier.weight(1f),
-                    destination = destination,
-                    selected = destination == selectedDestination,
+                    label = accionCentral.label,
+                    icon = accionCentral.icon,
+                    selected = false,
                     contentColor = contentColor,
-                    onClick = { onDestinationSelected(destination) }
+                    onClick = accionCentral.onClick
                 )
+            } else {
+                Spacer(modifier = Modifier.weight(1f))
             }
+
+            val settings = BottomNavDestination.Settings
+            NavigationItem(
+                modifier = Modifier.weight(1f),
+                label = settings.label,
+                icon = settings.icon,
+                selected = selectedDestination == settings,
+                contentColor = contentColor,
+                onClick = { onDestinationSelected(settings) }
+            )
         }
     }
 }
 
 /**
  * Ítem individual de la barra de navegación. Muestra el ícono
- * y el texto del destino, resaltando el que está seleccionado.
+ * y el texto, resaltando el que está seleccionado.
  *
  * @param modifier Modificador del contenedor (recibe el weight desde el Row).
- * @param destination Destino que representa el ítem.
+ * @param label Texto del ítem (recurso de strings.xml).
+ * @param icon Ícono del ítem.
  * @param selected Indica si el ítem está seleccionado.
  * @param contentColor Color base de los íconos y textos.
  * @param onClick Acción que se ejecutará al presionar el ítem.
@@ -147,7 +183,8 @@ fun NavigationBar(
 @Composable
 private fun NavigationItem(
     modifier: Modifier = Modifier,
-    destination: BottomNavDestination,
+    @StringRes label: Int,
+    icon: ImageVector,
     selected: Boolean,
     contentColor: Color,
     onClick: () -> Unit
@@ -188,15 +225,15 @@ private fun NavigationItem(
 
             // Ícono del destino
             Icon(
-                imageVector = destination.icon,
-                contentDescription = stringResource(destination.label),
+                imageVector = icon,
+                contentDescription = stringResource(label),
                 tint = tint,
                 modifier = Modifier.size(26.dp)
             )
 
             // Texto del destino
             Text(
-                text = stringResource(destination.label),
+                text = stringResource(label),
                 fontSize = 11.sp,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                 color = tint,

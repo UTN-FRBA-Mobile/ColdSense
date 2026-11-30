@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import cafe.adriel.voyager.navigator.Navigator
 import ar.edu.utn.coldsense.data.preferencias.PreferenciasTema
 import ar.edu.utn.coldsense.features.auth.LoginScreen
+import ar.edu.utn.coldsense.features.navegacion.AppConBarra
 import ar.edu.utn.coldsense.notifications.crearCanalAlertas
 import ar.edu.utn.coldsense.ui.theme.AppTheme
 import android.content.Context
@@ -75,7 +76,8 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    Navigator(LoginScreen())
+                    // La barra de abajo es la misma para todas las pantallas
+                    Navigator(LoginScreen()) { navigator -> AppConBarra(navigator) }
                 }
             }
         }

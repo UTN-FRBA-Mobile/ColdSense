@@ -25,9 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Kitchen
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,8 +41,6 @@ import androidx.compose.ui.unit.sp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import ar.edu.utn.coldsense.features.device.detail.DetailScreen
-import ar.edu.utn.coldsense.features.device.search.SearchDeviceScreen
-import ar.edu.utn.coldsense.features.settings.SettingsScreen
 import ar.edu.utn.coldsense.model.Heladera
 import ar.edu.utn.coldsense.model.HeladeraStatus
 import ar.edu.utn.coldsense.model.calcularEstado
@@ -53,11 +49,8 @@ import ar.edu.utn.coldsense.model.chipBackground
 import ar.edu.utn.coldsense.model.color
 import ar.edu.utn.coldsense.model.signalColor
 import ar.edu.utn.coldsense.notifications.CambiosHeladeras
-import ar.edu.utn.coldsense.ui.components.BottomNavDestination
 import ar.edu.utn.coldsense.ui.components.CommonHeader
 import ar.edu.utn.coldsense.ui.components.ErrorMessage
-import ar.edu.utn.coldsense.ui.components.NavigationBar
-import ar.edu.utn.coldsense.ui.components.NextButton
 import ar.edu.utn.coldsense.ui.components.RefrescoPeriodico
 import ar.edu.utn.coldsense.ui.components.Spinner
 import ar.edu.utn.coldsense.utils.formatTemperature
@@ -81,20 +74,7 @@ class HomeScreen : Screen {
 
         HomeContent(
             viewModel = viewModel,
-            onAddDevice = { navigator?.push(SearchDeviceScreen()) },
-            onHeladeraClick = { id -> navigator?.push(DetailScreen(id)) },
-            onSettings = { navigator?.push(SettingsScreen()) },
-            onNavigate = { destination ->
-                when (destination) {
-                    BottomNavDestination.Home -> Unit
-                    BottomNavDestination.Stats -> {
-                        // TODO: navigator?.replace(StatsScreen())
-                    }
-                    BottomNavDestination.Notifications -> {
-                        // TODO: navigator?.replace(NotificationsScreen())
-                    }
-                }
-            }
+            onHeladeraClick = { id -> navigator?.push(DetailScreen(id)) }
         )
     }
 }
@@ -107,10 +87,7 @@ class HomeScreen : Screen {
 @Composable
 fun HomeContent(
     viewModel: HomeViewModel,
-    onAddDevice: () -> Unit,
-    onHeladeraClick: (Long) -> Unit,
-    onSettings: () -> Unit,
-    onNavigate: (BottomNavDestination) -> Unit
+    onHeladeraClick: (Long) -> Unit
 ) {
 
     // Estados
@@ -142,25 +119,7 @@ fun HomeContent(
         Column(modifier = Modifier.fillMaxSize()) {
 
             // Encabezado
-            CommonHeader(
-                title = stringResource(R.string.home_titulo),
-                actions = {
-                    IconButton(onClick = onSettings) {
-                        Icon(
-                            imageVector = Icons.Default.Settings,
-                            contentDescription = stringResource(R.string.comun_configuracion),
-                            tint = MaterialTheme.colorScheme.onBackground
-                        )
-                    }
-                }
-            )
-
-            // Botón para agregar un nuevo dispositivo
-            Box(
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
-            ) {
-                NextButton(onClick = { onAddDevice() }, text = stringResource(R.string.home_agregar_dispositivo))
-            }
+            CommonHeader(title = stringResource(R.string.home_titulo))
 
             if (isLoading) {
                 Box(
@@ -188,11 +147,6 @@ fun HomeContent(
                     }
                 }
             }
-
-            NavigationBar(
-                selectedDestination = BottomNavDestination.Home,
-                onDestinationSelected = onNavigate
-            )
         }
 
         // Mensaje si hubo error

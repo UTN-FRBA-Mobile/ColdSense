@@ -20,8 +20,9 @@
 
     <!-- Barra de navegación -->
     <string name="nav_inicio">Inicio</string>
-    <string name="nav_estadisticas">Estadísticas</string>
-    <string name="nav_notificaciones">Notificaciones</string>
+    <string name="nav_agregar">Agregar</string>
+    <string name="nav_editar">Editar</string>
+    <string name="nav_configuracion">Configuración</string>
 
     <!-- Estado de la heladera -->
     <string name="estado_normal">Normal</string>

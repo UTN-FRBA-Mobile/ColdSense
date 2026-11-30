@@ -26,7 +26,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BatteryStd
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Kitchen
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.WifiOff
@@ -55,7 +54,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
-import ar.edu.utn.coldsense.features.device.edit.EditDeviceScreen
 import ar.edu.utn.coldsense.features.device.lecturas.LecturasScreen
 import ar.edu.utn.coldsense.model.Heladera
 import ar.edu.utn.coldsense.model.HeladeraStatus
@@ -83,7 +81,8 @@ import ar.edu.utn.coldsense.R
  * ================================================================
  */
 class DetailScreen(
-    private val heladeraId: Long
+    // Público: el botón "Editar" de la barra de abajo lo usa
+    val heladeraId: Long
 ) : Screen {
 
     private val viewModel = DetailViewModel()
@@ -97,7 +96,6 @@ class DetailScreen(
             heladeraId = heladeraId,
             viewModel = viewModel,
             onBack = { navigator?.pop() },
-            onEdit = { navigator?.push(EditDeviceScreen(heladeraId)) },
             onVerTodas = { navigator?.push(LecturasScreen(heladeraId)) },
             onDeleted = { navigator?.pop() }
         )
@@ -114,7 +112,6 @@ fun DeviceDetailContent(
     heladeraId: Long,
     viewModel: DetailViewModel,
     onBack: () -> Unit,
-    onEdit: () -> Unit,
     onVerTodas: () -> Unit,
     onDeleted: () -> Unit
 ) {
@@ -162,9 +159,7 @@ fun DeviceDetailContent(
 
             DetailHeader(
                 title = heladera?.nombre.orEmpty(),
-                onBack = onBack,
-                onEdit = onEdit,
-                editEnabled = heladera != null
+                onBack = onBack
             )
 
             val heladeraActual = heladera
@@ -224,9 +219,7 @@ fun DeviceDetailContent(
 @Composable
 private fun DetailHeader(
     title: String,
-    onBack: () -> Unit,
-    onEdit: () -> Unit,
-    editEnabled: Boolean
+    onBack: () -> Unit
 ) {
     Row(
         modifier = Modifier
@@ -254,13 +247,9 @@ private fun DetailHeader(
             overflow = TextOverflow.Ellipsis
         )
 
-        IconButton(onClick = onEdit, enabled = editEnabled) {
-            Icon(
-                imageVector = Icons.Default.Edit,
-                contentDescription = stringResource(R.string.editar_titulo),
-                tint = if (editEnabled) ColdSenseTheme.colors.primary else ColdSenseTheme.colors.primary.copy(alpha = 0.3f)
-            )
-        }
+        // Espacio del mismo ancho que el botón de volver, para centrar el título
+        // (editar está en la barra de abajo)
+        Spacer(modifier = Modifier.size(48.dp))
     }
 }
 
