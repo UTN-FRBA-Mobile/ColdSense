@@ -51,7 +51,7 @@ public class DatosIniciales implements CommandLineRunner {
         int intervalo = 10;
 
         Heladera heladera = heladeraRepository.save(new Heladera(
-                null, Usuario.DEMO, nombre, temperaturaActual, minima, maxima, bateria, ultimaLectura, intervalo
+                null, Usuario.DEMO, nombre, temperaturaActual, minima, maxima, bateria, ultimaLectura, intervalo, null
         ));
 
         // Genero lecturas hacia atrás cada "intervalo" minutos, con una pequeña variación

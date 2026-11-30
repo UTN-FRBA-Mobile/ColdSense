@@ -13,7 +13,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
  *   "temperaturaMaxima": 6.0,
  *   "bateria": 80,                     // % (puede ser null)
  *   "ultimaLectura": 1759598520000,    // epoch en milisegundos (puede ser null)
- *   "intervaloLecturaMinutos": 10
+ *   "intervaloLecturaMinutos": 10,
+ *   "ssidWifi": "Red de casa"          // puede ser null
  * }
  */
 public record Heladera(
@@ -25,22 +26,23 @@ public record Heladera(
         double temperaturaMaxima,
         Integer bateria,
         Long ultimaLectura,
-        int intervaloLecturaMinutos
+        int intervaloLecturaMinutos,
+        String ssidWifi
 ) {
 
     public Heladera conId(Long nuevoId) {
         return new Heladera(nuevoId, usuario, nombre, temperaturaActual, temperaturaMinima,
-                temperaturaMaxima, bateria, ultimaLectura, intervaloLecturaMinutos);
+                temperaturaMaxima, bateria, ultimaLectura, intervaloLecturaMinutos, ssidWifi);
     }
 
     public Heladera conLectura(Double temperatura, Long fecha) {
         return new Heladera(id, usuario, nombre, temperatura, temperaturaMinima,
-                temperaturaMaxima, bateria, fecha, intervaloLecturaMinutos);
+                temperaturaMaxima, bateria, fecha, intervaloLecturaMinutos, ssidWifi);
     }
 
     public Heladera conParametros(String nuevoNombre, double minima, double maxima, int intervalo) {
         return new Heladera(id, usuario, nuevoNombre, temperaturaActual, minima,
-                maxima, bateria, ultimaLectura, intervalo);
+                maxima, bateria, ultimaLectura, intervalo, ssidWifi);
     }
 
     public boolean esDe(Usuario otro) {

@@ -1,5 +1,6 @@
 package ar.edu.utn.coldsense.features.device.add
 
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -18,9 +19,26 @@ class AddDeviceViewModel(
     private val heladeraService: HeladeraService = ApiClient.heladeraService
 ) : ViewModel() {
 
+    private val wifiNetworkScanner = WifiNetworkScanner()
+
     // Campos del formulario (se guardan como texto, tal cual los escribe el usuario)
     private val _nombre = MutableStateFlow("")
     val nombre = _nombre.asStateFlow()
+
+    private val _ssidWifi = MutableStateFlow("")
+    val ssidWifi = _ssidWifi.asStateFlow()
+
+    private val _claveWifi = MutableStateFlow("")
+    val claveWifi = _claveWifi.asStateFlow()
+
+    private val _redesWifi = MutableStateFlow<List<String>>(emptyList())
+    val redesWifi = _redesWifi.asStateFlow()
+
+    private val _isScanningWifi = MutableStateFlow(false)
+    val isScanningWifi = _isScanningWifi.asStateFlow()
+
+    private val _wifiScanMessage = MutableStateFlow<Int?>(null)
+    val wifiScanMessage = _wifiScanMessage.asStateFlow()
 
     private val _temperaturaMinima = MutableStateFlow("")
     val temperaturaMinima = _temperaturaMinima.asStateFlow()
@@ -52,6 +70,48 @@ class AddDeviceViewModel(
         _validationError.value = null
     }
 
+    fun onSsidWifiChange(valor: String) {
+        _ssidWifi.value = valor
+        _validationError.value = null
+        _wifiScanMessage.value = null
+    }
+
+    fun onClaveWifiChange(valor: String) {
+        _claveWifi.value = valor
+        _validationError.value = null
+    }
+
+    fun onWifiPermissionDenied() {
+        _wifiScanMessage.value = R.string.wifi_permiso_denegado
+    }
+
+    fun buscarRedesWifi(context: Context) {
+        if (_isScanningWifi.value) return
+
+        _isScanningWifi.value = true
+        _wifiScanMessage.value = null
+        viewModelScope.launch {
+            try {
+                val resultado = wifiNetworkScanner.buscarRedes(context)
+                _redesWifi.value = resultado.ssids
+                if (_ssidWifi.value.isBlank() && resultado.connectedSsid != null) {
+                    _ssidWifi.value = resultado.connectedSsid
+                }
+                if (resultado.ssids.isEmpty()) {
+                    _wifiScanMessage.value = R.string.wifi_sin_redes
+                }
+            } catch (error: SecurityException) {
+                _wifiScanMessage.value = R.string.wifi_permiso_denegado
+                Log.w(TAG, "No se pudieron leer las redes Wi-Fi por falta de permisos.", error)
+            } catch (error: Exception) {
+                _wifiScanMessage.value = R.string.wifi_error_escaneo
+                Log.e(TAG, "Error al escanear redes Wi-Fi: ${error.message}", error)
+            } finally {
+                _isScanningWifi.value = false
+            }
+        }
+    }
+
     fun onTemperaturaMinimaChange(valor: String) {
         _temperaturaMinima.value = valor
         _validationError.value = null
@@ -80,7 +140,9 @@ class AddDeviceViewModel(
             nombre = _nombre.value,
             temperaturaMinima = _temperaturaMinima.value,
             temperaturaMaxima = _temperaturaMaxima.value,
-            intervalo = _intervalo.value
+            intervalo = _intervalo.value,
+            ssidWifi = _ssidWifi.value,
+            claveWifi = _claveWifi.value
         )
 
         when (resultado) {
@@ -133,11 +195,21 @@ fun validarNuevaHeladera(
     nombre: String,
     temperaturaMinima: String,
     temperaturaMaxima: String,
-    intervalo: String
+    intervalo: String,
+    ssidWifi: String,
+    claveWifi: String
 ): ValidacionHeladera {
 
     if (nombre.isBlank()) {
         return ValidacionHeladera.Error(R.string.validacion_nombre_vacio)
+    }
+
+    if (ssidWifi.isBlank()) {
+        return ValidacionHeladera.Error(R.string.validacion_ssid_wifi)
+    }
+
+    if (claveWifi.isBlank()) {
+        return ValidacionHeladera.Error(R.string.validacion_clave_wifi)
     }
 
     return when (val parametros = validarParametros(temperaturaMinima, temperaturaMaxima, intervalo)) {
@@ -147,7 +219,9 @@ fun validarNuevaHeladera(
                 nombre = nombre.trim(),
                 temperaturaMinima = parametros.request.temperaturaMinima,
                 temperaturaMaxima = parametros.request.temperaturaMaxima,
-                intervaloLecturaMinutos = parametros.request.intervaloLecturaMinutos
+                intervaloLecturaMinutos = parametros.request.intervaloLecturaMinutos,
+                ssidWifi = ssidWifi.trim(),
+                claveWifi = claveWifi
             )
         )
     }

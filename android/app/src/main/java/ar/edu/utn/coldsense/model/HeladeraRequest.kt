@@ -13,5 +13,7 @@ data class HeladeraRequest(
     val temperaturaMaxima: Double,
     val intervaloLecturaMinutos: Int,
     // Sensor encontrado en la búsqueda que se vincula a esta heladera
-    val numeroSerie: String? = null
+    val numeroSerie: String? = null,
+    val ssidWifi: String? = null,
+    val claveWifi: String? = null
 )

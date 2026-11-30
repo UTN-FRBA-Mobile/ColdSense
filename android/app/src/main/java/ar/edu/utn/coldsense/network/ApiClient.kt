@@ -55,12 +55,12 @@ object ApiClient {
         chain.proceed(request)
     }
 
-    // No registrar el token Bearer en Logcat.
+    // La API recibe claves Wi-Fi al dar de alta dispositivos: no registrar cuerpos ni tokens en Logcat.
     private val okHttpClient = OkHttpClient.Builder()
         .addInterceptor(firebaseAuthInterceptor)
         .addInterceptor(HttpLoggingInterceptor().apply {
             redactHeader("Authorization")
-            level = HttpLoggingInterceptor.Level.BODY
+            level = HttpLoggingInterceptor.Level.BASIC
         })
         .build()
 

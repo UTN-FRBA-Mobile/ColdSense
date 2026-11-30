@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 
 /**
@@ -21,6 +22,7 @@ import androidx.compose.ui.unit.dp
  * @param keyboardType Tipo de teclado (texto, número, decimal).
  * @param modifier Modificador opcional para personalizar el campo.
  * @param imeAction Acción del botón "enter" del teclado. Por defecto pasa al siguiente campo.
+ * @param visualTransformation Transformación visual opcional, por ejemplo para ocultar contraseñas.
  */
 @Composable
 fun FormField(
@@ -30,7 +32,8 @@ fun FormField(
     placeholder: String,
     keyboardType: KeyboardType,
     modifier: Modifier = Modifier,
-    imeAction: ImeAction = ImeAction.Next
+    imeAction: ImeAction = ImeAction.Next,
+    visualTransformation: VisualTransformation = VisualTransformation.None
 ) {
     OutlinedTextField(
         value = value,
@@ -38,6 +41,7 @@ fun FormField(
         label = { Text(label) },
         placeholder = { Text(placeholder) },
         singleLine = true,
+        visualTransformation = visualTransformation,
         shape = RoundedCornerShape(12.dp),
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
         modifier = modifier.fillMaxWidth()

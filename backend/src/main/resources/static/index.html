@@ -292,6 +292,14 @@
       color: var(--apagado);
     }
 
+    .canal__wifi {
+      margin: -12px 0 0;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--hielo);
+      overflow-wrap: anywhere;
+    }
+
     /* ---------- Escala de temperatura ---------- */
     .escala {
       position: relative;
@@ -636,6 +644,7 @@
         <span class="lectura__valor"></span><span class="lectura__unidad">°C</span>
       </div>
       <p class="canal__meta"></p>
+      <p class="canal__wifi"></p>
 
       <div class="escala">
         <div class="escala__pista">
@@ -837,6 +846,9 @@
       $t.querySelector(".canal__meta").textContent =
         `Rango ${fmtLimite(h.temperaturaMinima)} a ${fmtLimite(h.temperaturaMaxima)} °C · ` +
         `Batería ${h.bateria ?? "--"}% · Última lectura ${fmtHora(h.ultimaLectura)}`;
+      $t.querySelector(".canal__wifi").textContent = h.ssidWifi
+        ? `Wi-Fi configurado · ${h.ssidWifi}`
+        : "Wi-Fi sin configurar";
 
       // Escala: se vuelve a dibujar solo si cambian sus extremos
       const escala = escalaDe(h);

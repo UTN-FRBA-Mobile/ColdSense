@@ -90,6 +90,20 @@ class HeladeraServiceTest {
         assertThat(service.listar(BETO)).isEmpty();
     }
 
+    @Test
+    void guardaElSsidConfiguradoPeroNoLaClaveWifi() {
+        DispositivoEncontrado sensor = dispositivoService.buscar(ANA).get(0);
+        HeladeraRequest request = new HeladeraRequest(
+                "Heladera Ana", null, 2.0, 6.0, 10, sensor.numeroSerie(),
+                "  Red de casa  ", "clave-secreta"
+        );
+
+        Heladera heladera = service.crear(request, ANA);
+
+        assertThat(heladera.ssidWifi()).isEqualTo("Red de casa");
+        assertThat(heladera.toString()).doesNotContain("clave-secreta");
+    }
+
     private static HeladeraRequest pedido(String nombre, Double temperatura) {
         return pedido(nombre, temperatura, null);
     }

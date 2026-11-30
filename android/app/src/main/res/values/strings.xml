@@ -105,9 +105,11 @@
     <string name="validacion_maxima_no_numero">La temperatura máxima debe ser un número.</string>
     <string name="validacion_minima_mayor_que_maxima">La temperatura mínima no puede ser mayor que la máxima.</string>
     <string name="validacion_intervalo_minimo">El intervalo debe ser de al menos 1 minuto.</string>
+    <string name="validacion_ssid_wifi">Elegí o ingresá una red Wi-Fi.</string>
+    <string name="validacion_clave_wifi">Ingresá la clave de la red Wi-Fi.</string>
 
     <!-- Campos de los formularios -->
-    <string name="campo_nombre">Nombre</string>
+    <string name="campo_nombre">Nombre del dispositivo</string>
     <string name="campo_nombre_ejemplo">Ej: Heladera Bar</string>
     <string name="campo_temp_minima">Temp. mínima (°C)</string>
     <string name="campo_temp_minima_ejemplo">Ej: 2</string>
@@ -136,6 +138,16 @@
     <!-- Alta de dispositivo -->
     <string name="agregar_titulo">Configurar dispositivo</string>
     <string name="agregar_descripcion">Ponele un nombre y configurá los límites de la heladera donde instalaste el sensor.</string>
+    <string name="campo_ssid_wifi">Red Wi-Fi (SSID)</string>
+    <string name="campo_ssid_wifi_ejemplo">Elegí una red o escribí su nombre</string>
+    <string name="campo_clave_wifi">Clave Wi-Fi</string>
+    <string name="campo_clave_wifi_ejemplo">Ingresá la clave de la red</string>
+    <string name="wifi_buscar_redes">Buscar redes Wi-Fi</string>
+    <string name="wifi_buscar_redes_cargando">Buscando redes…</string>
+    <string name="wifi_permiso_denegado">Hace falta permiso de ubicación para listar redes. También podés escribir el SSID.</string>
+    <string name="wifi_sin_redes">No se encontraron redes. Verificá Wi-Fi y Ubicación, o escribí el SSID.</string>
+    <string name="wifi_error_escaneo">No se pudieron listar las redes. Podés escribir el SSID manualmente.</string>
+    <string name="wifi_ayuda">Android requiere permiso de ubicación para listar redes. El SSID se carga automáticamente; la clave se ingresa manualmente.</string>
     <string name="agregar_guardar">Guardar dispositivo</string>
     <string name="agregar_error">No se pudo agregar el dispositivo. Revisá tu conexión e intentá de nuevo.</string>
 

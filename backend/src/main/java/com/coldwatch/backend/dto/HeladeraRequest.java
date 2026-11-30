@@ -1,6 +1,7 @@
 package com.coldwatch.backend.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -29,8 +30,20 @@ public record HeladeraRequest(
 
         // Opcional, solo al crear: sensor encontrado en POST /dispositivos/busqueda que se vincula
         // a la heladera. Si viene, la heladera arranca con la temperatura que mide el sensor.
-        String numeroSerie
+        String numeroSerie,
+
+        // La clave se recibe para simular la configuración del dispositivo, pero nunca se devuelve.
+        String ssidWifi,
+        @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+        String claveWifi
 ) {
+
+    /** Compatibilidad con clientes que todavía no envían configuración Wi-Fi. */
+    public HeladeraRequest(String nombre, Double temperaturaActual, Double temperaturaMinima,
+                           Double temperaturaMaxima, Integer intervaloLecturaMinutos, String numeroSerie) {
+        this(nombre, temperaturaActual, temperaturaMinima, temperaturaMaxima,
+                intervaloLecturaMinutos, numeroSerie, null, null);
+    }
 
     @JsonIgnore
     @AssertTrue(message = "La temperatura mínima no puede ser mayor que la máxima")

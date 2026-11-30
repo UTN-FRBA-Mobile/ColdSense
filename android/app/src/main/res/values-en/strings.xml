@@ -100,9 +100,11 @@
     <string name="validacion_maxima_no_numero">The maximum temperature must be a number.</string>
     <string name="validacion_minima_mayor_que_maxima">The minimum temperature can\'t be higher than the maximum.</string>
     <string name="validacion_intervalo_minimo">The interval must be at least 1 minute.</string>
+    <string name="validacion_ssid_wifi">Choose or enter a Wi-Fi network.</string>
+    <string name="validacion_clave_wifi">Enter the Wi-Fi network password.</string>
 
     <!-- Campos de los formularios -->
-    <string name="campo_nombre">Name</string>
+    <string name="campo_nombre">Device name</string>
     <string name="campo_nombre_ejemplo">E.g.: Bar fridge</string>
     <string name="campo_temp_minima">Min. temp. (°C)</string>
     <string name="campo_temp_minima_ejemplo">E.g.: 2</string>
@@ -130,6 +132,16 @@
     <!-- Alta de dispositivo -->
     <string name="agregar_titulo">Set up device</string>
     <string name="agregar_descripcion">Give it a name and set the limits of the fridge where you installed the sensor.</string>
+    <string name="campo_ssid_wifi">Wi-Fi network (SSID)</string>
+    <string name="campo_ssid_wifi_ejemplo">Choose a network or enter its name</string>
+    <string name="campo_clave_wifi">Wi-Fi password</string>
+    <string name="campo_clave_wifi_ejemplo">Enter the network password</string>
+    <string name="wifi_buscar_redes">Scan Wi-Fi networks</string>
+    <string name="wifi_buscar_redes_cargando">Scanning networks…</string>
+    <string name="wifi_permiso_denegado">Location permission is needed to list networks. You can also enter the SSID manually.</string>
+    <string name="wifi_sin_redes">No networks found. Check Wi-Fi and Location, or enter the SSID.</string>
+    <string name="wifi_error_escaneo">Couldn\'t list networks. You can enter the SSID manually.</string>
+    <string name="wifi_ayuda">Android requires location permission to list networks. The SSID is loaded automatically; enter its password manually.</string>
     <string name="agregar_guardar">Save device</string>
     <string name="agregar_error">Couldn\'t add the device. Check your connection and try again.</string>
 

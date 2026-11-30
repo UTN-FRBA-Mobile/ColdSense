@@ -108,6 +108,10 @@ public class HeladeraService {
         int intervalo = request.intervaloLecturaMinutos() != null
                 ? request.intervaloLecturaMinutos()
                 : INTERVALO_DEFAULT;
+        // El simulador solo conserva el SSID para mostrarlo; no persiste la contraseña recibida.
+        String ssidWifi = request.ssidWifi() == null || request.ssidWifi().isBlank()
+                ? null
+                : request.ssidWifi().trim();
 
         Heladera nueva = heladeraRepository.save(new Heladera(
                 null,
@@ -118,7 +122,8 @@ public class HeladeraService {
                 request.temperaturaMaxima(),
                 BATERIA_INICIAL,
                 fecha,
-                intervalo
+                intervalo,
+                ssidWifi
         ));
 
         if (fecha != null) {
